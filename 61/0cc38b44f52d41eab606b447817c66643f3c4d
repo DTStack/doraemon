@@ -1,0 +1,32 @@
+app/service/zentaoCalendar.js
+  s_a8024f08b4a06d::t_8d50c75fcbdd81 67,79-80,87-88,90,94,96
+app/web/pages/zentaoCalendar/CalendarDetails.tsx
+  s_a8024f08b4a06d::t_b4ea292fbddba9 27-57,70,72-73,76-78,125,128-143,148-160,175-176
+app/web/pages/zentaoCalendar/MonthGrid.tsx
+  s_a8024f08b4a06d::t_c0e7c410bbaaf7 16-23,27-32,178-180
+app/web/pages/zentaoCalendar/calendar.ts
+  s_a8024f08b4a06d::t_50ede73605f5f5 7,13
+app/web/pages/zentaoCalendar/style.scss
+  s_a8024f08b4a06d::t_120042febee63d 298,460,462,472,486,504-505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "610cc38b44f52d41eab606b447817c66643f3c4d",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_a8024f08b4a06d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24097-51b4-7f53-9a81-f1822daa85bb",
+        "model": "unknown"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
