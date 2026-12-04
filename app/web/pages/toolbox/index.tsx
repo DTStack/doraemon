@@ -127,6 +127,8 @@ const Toolbox = () => {
     };
 
     const onHandleClickApp = (params: any) => {
+        // 禅道日历在页面打开时统一计数，卡片入口跳过重复上报
+        if (params.appType === 0 && params.appUrl === '/page/zentao-calendar') return;
         API.clickApplication({ params });
         // 页面上显示的点击量也触发更改
         const newToolList: any = [...toolList];

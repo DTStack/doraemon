@@ -8,7 +8,7 @@ import './style.scss';
 class Exception extends React.PureComponent<any, any> {
     static defaultProps = {
         backText: '返回首页',
-        redirect: '/',
+        redirect: '/page/toolbox',
     };
 
     constructor(props: any) {

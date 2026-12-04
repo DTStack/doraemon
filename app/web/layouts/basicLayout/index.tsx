@@ -18,7 +18,7 @@ const BasicLayout = (props: any) => {
     React.useEffect(() => {
         const key = 'show_chrome_tool';
         const hasBeenShowed = localStorage.getItem(key) === 'yes';
-        const chromeToolUrl = 'https://github.com/JackWang032/doraemon-proxy-tool';
+        const chromeToolUrl = 'https://github.com/liuxy0551/doraemon-proxy-tool';
 
         !hasBeenShowed &&
             Modal.info({

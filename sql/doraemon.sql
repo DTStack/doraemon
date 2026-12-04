@@ -22,7 +22,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ----------------------------
 -- Table structure for app_centers
 -- ----------------------------
-DROP TABLE IF EXISTS `app_centers`;
+-- DROP TABLE IF EXISTS `app_centers`;
 CREATE TABLE `app_centers` (
   `id` int NOT NULL AUTO_INCREMENT,
   `appName` varchar(100) DEFAULT NULL,
@@ -40,11 +40,12 @@ CREATE TABLE `app_centers` (
 
 INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('Remote Hosts', NULL, 0, NULL, '袋鼠云内部团队host集中管理系统', '/page/switch-hosts-list', NOW(), NOW(), 1, 0);
 INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('文章订阅', NULL, 0, NULL, '定时推送技术网站排行榜到钉钉群，每天都能学到新知识', '/page/article-subscription-list', NOW(), NOW(), 1, 0);
+INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('禅道工作日历', NULL, 0, NULL, '按禅道账号查看任务日期、工作日覆盖和重叠情况', '/page/zentao-calendar', NOW(), NOW(), 1, 0);
 
 -- ----------------------------
 -- Table structure for article_subscription
 -- ----------------------------
-DROP TABLE IF EXISTS `article_subscription`;
+-- DROP TABLE IF EXISTS `article_subscription`;
 CREATE TABLE `article_subscription` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `groupName` varchar(64) NOT NULL COMMENT '钉钉群名称',
@@ -67,7 +68,7 @@ CREATE TABLE `article_subscription` (
 -- ----------------------------
 -- Table structure for article_topic
 -- ----------------------------
-DROP TABLE IF EXISTS `article_topic`;
+-- DROP TABLE IF EXISTS `article_topic`;
 CREATE TABLE `article_topic` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `siteName` varchar(64) NOT NULL COMMENT '网站名称',
@@ -92,7 +93,7 @@ INSERT INTO article_topic (siteName, topicName, topicUrl, sort) VALUES ('英文'
 -- ----------------------------
 -- Table structure for config_management
 -- ----------------------------
-DROP TABLE IF EXISTS `config_management`;
+-- DROP TABLE IF EXISTS `config_management`;
 CREATE TABLE `config_management` (
   `id` int NOT NULL AUTO_INCREMENT,
   `filename` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
@@ -111,7 +112,7 @@ CREATE TABLE `config_management` (
 -- ----------------------------
 -- Table structure for config_notice_url
 -- ----------------------------
-DROP TABLE IF EXISTS `config_notice_url`;
+-- DROP TABLE IF EXISTS `config_notice_url`;
 CREATE TABLE `config_notice_url` (
   `id` int NOT NULL AUTO_INCREMENT,
   `config_id` int NOT NULL,
@@ -125,7 +126,7 @@ CREATE TABLE `config_notice_url` (
 -- ----------------------------
 -- Table structure for config_tag_rel
 -- ----------------------------
-DROP TABLE IF EXISTS `config_tag_rel`;
+-- DROP TABLE IF EXISTS `config_tag_rel`;
 CREATE TABLE `config_tag_rel` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `config_id` int NOT NULL,
@@ -139,7 +140,7 @@ CREATE TABLE `config_tag_rel` (
 -- ----------------------------
 -- Table structure for host_management
 -- ----------------------------
-DROP TABLE IF EXISTS `host_management`;
+-- DROP TABLE IF EXISTS `host_management`;
 CREATE TABLE `host_management` (
   `id` int NOT NULL AUTO_INCREMENT,
   `host_ip` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
@@ -157,7 +158,7 @@ CREATE TABLE `host_management` (
 -- ----------------------------
 -- Table structure for env_management
 -- ----------------------------
-DROP TABLE IF EXISTS `env_management`;
+-- DROP TABLE IF EXISTS `env_management`;
 CREATE TABLE `env_management` (
   `id` int NOT NULL AUTO_INCREMENT,
   `env_name` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
@@ -176,7 +177,7 @@ CREATE TABLE `env_management` (
 -- ----------------------------
 -- Table structure for proxy_rule
 -- ----------------------------
-DROP TABLE IF EXISTS `proxy_rule`;
+-- DROP TABLE IF EXISTS `proxy_rule`;
 CREATE TABLE `proxy_rule` (
   `id` int NOT NULL AUTO_INCREMENT,
   `ip` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
@@ -194,7 +195,7 @@ CREATE TABLE `proxy_rule` (
 -- ----------------------------
 -- Table structure for proxy_server
 -- ----------------------------
-DROP TABLE IF EXISTS `proxy_server`;
+-- DROP TABLE IF EXISTS `proxy_server`;
 CREATE TABLE `proxy_server` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '代理服务id',
   `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL COMMENT '代理服务名称',
@@ -211,7 +212,7 @@ CREATE TABLE `proxy_server` (
 -- ----------------------------
 -- Table structure for proxy_server_addrs
 -- ----------------------------
-DROP TABLE IF EXISTS `proxy_server_addrs`;
+-- DROP TABLE IF EXISTS `proxy_server_addrs`;
 CREATE TABLE `proxy_server_addrs` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '目标服务地址id',
   `target` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL COMMENT '目标服务地址',
@@ -226,7 +227,7 @@ CREATE TABLE `proxy_server_addrs` (
 -- ----------------------------
 -- Table structure for switch_hosts
 -- ----------------------------
-DROP TABLE IF EXISTS `switch_hosts`;
+-- DROP TABLE IF EXISTS `switch_hosts`;
 CREATE TABLE `switch_hosts` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT 'id',
   `groupName` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL COMMENT '群组名称',
@@ -245,7 +246,7 @@ CREATE TABLE `switch_hosts` (
 -- ----------------------------
 -- Table structure for tag_management
 -- ----------------------------
-DROP TABLE IF EXISTS `tag_management`;
+-- DROP TABLE IF EXISTS `tag_management`;
 CREATE TABLE `tag_management` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `tagName` varchar(64) NOT NULL,
@@ -297,7 +298,7 @@ CREATE TABLE IF NOT EXISTS `mcp_servers` (
 -- ----------------------------
 -- Table structure for skills_sources
 -- ----------------------------
-DROP TABLE IF EXISTS `skills_sources`;
+-- DROP TABLE IF EXISTS `skills_sources`;
 CREATE TABLE `skills_sources` (
   `id` int NOT NULL AUTO_INCREMENT,
   `source_url` varchar(512) NOT NULL COMMENT '用户输入的来源地址',
@@ -324,7 +325,7 @@ CREATE TABLE `skills_sources` (
 -- ----------------------------
 -- Table structure for skills_items
 -- ----------------------------
-DROP TABLE IF EXISTS `skills_items`;
+-- DROP TABLE IF EXISTS `skills_items`;
 CREATE TABLE `skills_items` (
   `id` int NOT NULL AUTO_INCREMENT,
   `source_id` int NOT NULL COMMENT '来源记录ID',
@@ -359,7 +360,7 @@ CREATE TABLE `skills_items` (
 -- ----------------------------
 -- Table structure for skills_files
 -- ----------------------------
-DROP TABLE IF EXISTS `skills_files`;
+-- DROP TABLE IF EXISTS `skills_files`;
 CREATE TABLE `skills_files` (
   `id` int NOT NULL AUTO_INCREMENT,
   `skill_id` int NOT NULL COMMENT 'skills_items.id',
@@ -380,7 +381,7 @@ CREATE TABLE `skills_files` (
 -- ----------------------------
 -- Table structure for agents
 -- ----------------------------
-DROP TABLE IF EXISTS `agents`;
+-- DROP TABLE IF EXISTS `agents`;
 CREATE TABLE `agents` (
   `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL COMMENT 'Agent 唯一标识',
@@ -414,7 +415,7 @@ CREATE TABLE `agents` (
 -- ----------------------------
 -- Table structure for agent_skills
 -- ----------------------------
-DROP TABLE IF EXISTS `agent_skills`;
+-- DROP TABLE IF EXISTS `agent_skills`;
 CREATE TABLE `agent_skills` (
   `id` int NOT NULL AUTO_INCREMENT,
   `agent_id` int NOT NULL COMMENT 'agents.id',
@@ -429,7 +430,7 @@ CREATE TABLE `agent_skills` (
 -- ----------------------------
 -- Table structure for skill_likes
 -- ----------------------------
-DROP TABLE IF EXISTS `skill_likes`;
+-- DROP TABLE IF EXISTS `skill_likes`;
 CREATE TABLE `skill_likes` (
   `id` int NOT NULL AUTO_INCREMENT,
   `skill_id` int NOT NULL COMMENT '技能ID',

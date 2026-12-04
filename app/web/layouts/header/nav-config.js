@@ -7,7 +7,13 @@ const NAV_MENU_LIST = [
         name: '应用中心',
         path: '/page/toolbox',
         iconKey: 'appstore',
-        routers: ['toolbox', 'switch-hosts-list', 'switch-hosts-edit', 'article-subscription-list'],
+        routers: [
+            'toolbox',
+            'switch-hosts-list',
+            'switch-hosts-edit',
+            'article-subscription-list',
+            'zentao-calendar',
+        ],
     },
     {
         name: '代理服务',

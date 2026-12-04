@@ -49,6 +49,11 @@ module.exports = (app) => {
         gitlabHostWhitelist: ['gitlab.prod.dtstack.cn'],
     };
 
+    exports.zentaoCalendar = {
+        queryUrl:
+            process.env.ZENTAO_CALENDAR_QUERY_URL || 'http://172.16.85.194:6789/bugs/queryBySql',
+    };
+
     exports.middleware = ['access'];
 
     exports.onerror = {

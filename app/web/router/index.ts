@@ -31,6 +31,7 @@ import SwitchHostsList from '@/pages/switchHosts';
 import TagsManagement from '@/pages/tagsManagement';
 // 工具箱
 import Toolbox from '@/pages/toolbox';
+import ZentaoCalendar from '@/pages/zentaoCalendar';
 
 const ConfigDetail = Loadable({
     loader: () => import('@/pages/configDetail'),
@@ -91,6 +92,10 @@ const routes: any = [
             {
                 path: `${urlPrefix}/switch-hosts-edit/:id/:type`,
                 component: SwitchHostsEdit,
+            },
+            {
+                path: `${urlPrefix}/zentao-calendar`,
+                component: ZentaoCalendar,
             },
             {
                 path: `${urlPrefix}/article-subscription-list`,

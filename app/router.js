@@ -82,6 +82,9 @@ module.exports = (app) => {
     app.get('/api/switch-hosts/get-hosts-info', app.controller.switchHosts.getHostsInfo);
     app.get('/api/switch-hosts/connect/:id', app.controller.switchHosts.getHostsConfig);
 
+    app.get('/api/zentao-calendar/month', app.controller.zentaoCalendar.month);
+    app.post('/api/zentao-calendar/visit', app.controller.zentaoCalendar.visit);
+
     /**
      * 文章订阅
      */
