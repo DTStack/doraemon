@@ -1,0 +1,64 @@
+app/web/layouts/basicLayout/index.tsx
+  h_3070dc1062bb3b 21
+sql/doraemon.sql
+  h_3070dc1062bb3b 25,43,48,71,96,115,129,143,161,180,198,215,230,249,301,328,363,384,418,433
+test/zentao-calendar.test.js
+  s_089bd164eb4e21::t_ae497a40c36b1b 1-42,44-45,47-49
+  s_089bd164eb4e21::t_3956744bf63f2c 43,46
+app/web/pages/zentaoCalendar/CalendarDetails.tsx
+  s_089bd164eb4e21::t_e22a6f99512434 1-202
+app/web/pages/toolbox/index.tsx
+  s_089bd164eb4e21::t_54d76bd2d2b7e8 130-131
+app/web/pages/zentaoCalendar/calendar.ts
+  s_089bd164eb4e21::t_64f78e887c491f 1-107
+app/web/components/exception/index.tsx
+  h_3070dc1062bb3b 11
+app/shared/zentaoWorkdays.js
+  s_089bd164eb4e21::t_93bc83c9eff73b 1-2,69-120
+  s_089bd164eb4e21::t_3956744bf63f2c 3-68
+app/web/pages/zentaoCalendar/style.scss
+  s_089bd164eb4e21::t_ea842a93aca629 1-8,10-22,28-29,32-44,49-63,65-71,76-718
+  s_089bd164eb4e21::t_bbfb555f834216 9,23-27,30-31,64,72-75
+  s_089bd164eb4e21::t_ed91af9334cff9 45-48
+app/web/layouts/header/nav-config.js
+  s_089bd164eb4e21::t_f886fdc7b44404 10-16
+app/service/zentaoCalendar.js
+  s_089bd164eb4e21::t_94f12d778bd4fb 1-141
+app/web/router/index.ts
+  s_089bd164eb4e21::t_59d1bc2ebcfdf3 34,96-99
+app/router.js
+  s_089bd164eb4e21::t_54d76bd2d2b7e8 85-87
+config/config.default.js
+  s_089bd164eb4e21::t_d45b901ae1bbf6 52-56
+app/web/pages/zentaoCalendar/index.tsx
+  s_089bd164eb4e21::t_54d76bd2d2b7e8 40-46
+  s_089bd164eb4e21::t_a613fad133a1d9 106-114,117-120
+  s_089bd164eb4e21::t_6db66ec4c395b0 1-39,47-105,115-116,121-155
+package.json
+  s_089bd164eb4e21::t_9c90514714ada3 166-167
+app/controller/zentaoCalendar.js
+  s_089bd164eb4e21::t_54d76bd2d2b7e8 1-25
+app/web/pages/zentaoCalendar/MonthGrid.tsx
+  s_089bd164eb4e21::t_113bdedfc7e5e3 1-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0e8e0f2f7d70a37ce45f800b92859983a1420fe9",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_089bd164eb4e21": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23fff-780a-7973-8dbb-b9e6e243d919",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}
