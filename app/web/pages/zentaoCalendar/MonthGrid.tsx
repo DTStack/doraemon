@@ -13,10 +13,23 @@ import {
     years,
 } from './calendar';
 
+// 同时有父任务和子任务时保留两种标识
+function taskRoles(task: Task) {
+    const roles: string[] = [];
+    if (task.isParent) roles.push('父任务');
+    if (task.isChild) roles.push('子任务');
+    return roles;
+}
+
 export function TaskLabel({ task }: { task: Task }) {
     return (
         <>
-            #{task.taskId} {task.isParent && <small className="task-parent">父任务</small>}
+            #{task.taskId}{' '}
+            {taskRoles(task).map((role) => (
+                <small className="task-role" key={role}>
+                    {role}
+                </small>
+            ))}
         </>
     );
 }
@@ -162,12 +175,9 @@ export default function MonthGrid({ today, month, selected, weeks, days, ready, 
                                         href={taskUrl(task.taskId)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        title={
-                                            (task.isParent ? '父任务 · ' : '') +
-                                            title +
-                                            ' · ' +
-                                            taskDates(task)
-                                        }
+                                        title={[...taskRoles(task), title, taskDates(task)].join(
+                                            ' · '
+                                        )}
                                         style={
                                             {
                                                 gridColumn: start + 1 + ' / ' + (end + 2),

@@ -4,12 +4,13 @@ export interface Task {
     taskId: number;
     title: string;
     isParent: boolean;
+    isChild: boolean;
     started?: string;
     finished: string;
     from: string;
     to: string;
     estimated?: boolean;
-    consumed?: number;
+    consumed: number;
 }
 
 export interface MonthRecords {

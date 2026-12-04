@@ -64,7 +64,7 @@ class ZentaoCalendarService extends Service {
         // 同时查询之后完成且有耗时的任务，保留倒推后与当前日历相交的区间
         // 父任务根据全部未删除的子任务判断，不受当前账号与月份限制
         const rows = await this.selectRows(`
-        select t.id as taskId, t.name as title, t.consumed,
+        select t.id as taskId, t.name as title, t.consumed, (t.parent > 0) as isChild,
                exists (select 1 from zt_task c where c.parent=t.id and c.deleted='0') as isParent,
                case when t.realStarted >= '1000-01-01'
                  then date_format(t.realStarted,'%Y-%m-%d') end as started,
@@ -76,21 +76,24 @@ class ZentaoCalendarService extends Service {
             or ((t.realStarted is null or t.realStarted < '1000-01-01')
                 and ((t.finishedDate >= '${monthStart}' and t.finishedDate < '${monthEnd}')
                      or (t.consumed > 0 and t.finishedDate >= '${gridStart}' and t.finishedDate < '${estimateEnd}')))
-            or ((t.finishedDate is null or t.finishedDate < '1000-01-01')
+            or (t.status not in ('wait', 'cancel')
+                and (t.finishedDate is null or t.finishedDate < '1000-01-01')
                 and t.realStarted >= '${monthStart}' and t.realStarted < '${monthEnd}')
           )
         order by t.realStarted, t.id
     `);
         const tasks = [];
         const missingDates = { started: 0, finishedTaskIds: [] };
-        for (const { consumed, ...task } of rows) {
+        for (const task of rows) {
+            task.consumed = Number(task.consumed) || 0;
             task.isParent = Number(task.isParent) === 1;
+            task.isChild = Number(task.isChild) === 1;
             if (task.started && task.finished) {
                 tasks.push({ ...task, from: task.started, to: task.finished.slice(0, 10) });
             } else if (task.finished) {
-                const range = estimateTaskRange(task.finished, consumed);
+                const range = estimateTaskRange(task.finished, task.consumed);
                 if (range && range.from < gridEnd && range.to >= gridStart) {
-                    tasks.push({ ...task, ...range, estimated: true, consumed: Number(consumed) });
+                    tasks.push({ ...task, ...range, estimated: true });
                 } else if (!range && task.finished.startsWith(month)) {
                     missingDates.started++;
                 }

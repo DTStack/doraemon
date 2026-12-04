@@ -295,7 +295,7 @@
             outline: 3px solid #829BFF;
             outline-offset: 2px;
         }
-        .task-parent {
+        .task-role {
             display: inline-block;
             padding: 0 4px;
             border-radius: 3px;
@@ -457,9 +457,9 @@
         }
         .metrics {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             margin: 20px 0 14px;
-            gap: 5px;
+            gap: 14px 5px;
         }
         .metrics > div,
         .metric-trigger {
@@ -469,7 +469,7 @@
         .summary-panel {
             overflow: visible;
         }
-        .metric-with-dates {
+        .metric-with-tooltip {
             position: relative;
         }
         .metric-trigger {
@@ -483,7 +483,7 @@
             text-decoration: underline dotted;
             text-underline-offset: 3px;
         }
-        .metric-dates {
+        .metric-tooltip {
             display: none;
             position: absolute;
             top: 100%;
@@ -501,8 +501,8 @@
             font-size: 13px;
             color: #344054;
         }
-        .metric-with-dates:hover .metric-dates,
-        .metric-with-dates:focus-within .metric-dates {
+        .metric-with-tooltip:hover .metric-tooltip,
+        .metric-with-tooltip:focus-within .metric-tooltip {
             display: grid;
         }
         .metrics b {

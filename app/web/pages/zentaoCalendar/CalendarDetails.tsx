@@ -24,6 +24,37 @@ interface Props {
     clear: () => void;
 }
 
+// 有查询结果时，指标支持鼠标悬停和键盘聚焦查看说明
+function MetricWithTooltip({
+    label,
+    value,
+    tooltipId,
+    children,
+}: {
+    label: string;
+    value?: number | string;
+    tooltipId: string;
+    children: React.ReactNode;
+}) {
+    const content = (
+        <>
+            <b>{value ?? '—'}</b>
+            <span>{label}</span>
+        </>
+    );
+    if (value === undefined) return <div>{content}</div>;
+    return (
+        <div className="metric-with-tooltip">
+            <button className="metric-trigger" type="button" aria-describedby={tooltipId}>
+                {content}
+            </button>
+            <div className="metric-tooltip" id={tooltipId} role="tooltip">
+                {children}
+            </div>
+        </div>
+    );
+}
+
 export default function CalendarDetails({
     today,
     month,
@@ -36,13 +67,15 @@ export default function CalendarDetails({
     go,
     clear,
 }: Props) {
-    // 工作日覆盖只统计本月已过日期，本月任务数则按任务编号去重
+    // 工作日覆盖只统计本月已过日期，任务数和总工时按本月日历中的任务编号去重
     const keys = Object.keys(days).filter((key) => key.startsWith(month));
-    const elapsed = keys.filter((key) => key <= today && calendarDay(key).work);
+    const workdays = keys.filter((key) => calendarDay(key).work);
+    const elapsed = workdays.filter((key) => key <= today);
     const uncovered = elapsed.filter((key) => !days[key].length);
     const covered = elapsed.length - uncovered.length;
-    const ids = new Set<number>();
-    keys.forEach((key) => days[key].forEach((task) => ids.add(task.taskId)));
+    const hoursByTask = new Map<number, number>();
+    keys.forEach((key) => days[key].forEach((task) => hoursByTask.set(task.taskId, task.consumed)));
+    const totalHours = Array.from(hoursByTask.values()).reduce((sum, hours) => sum + hours, 0);
     const known = Boolean(arrangements[month.slice(0, 4)]);
     const missing = records && records.missingDates;
     const rows = days[selected] || [];
@@ -89,47 +122,42 @@ export default function CalendarDetails({
                 <h3>本月概览</h3>
                 <div className="metrics">
                     <div>
-                        <b>{records ? ids.size : '—'}</b>
+                        <b>{records ? hoursByTask.size : '—'}</b>
                         <span>本月任务数</span>
                     </div>
+                    <MetricWithTooltip
+                        label="任务总工时"
+                        value={records ? totalHours.toLocaleString('zh-CN') : undefined}
+                        tooltipId="zentao-average-hours"
+                    >
+                        <div>
+                            {hoursByTask.size
+                                ? `任务平均工时：${(totalHours / hoursByTask.size).toLocaleString(
+                                      'zh-CN',
+                                      { maximumFractionDigits: 2 }
+                                  )} 小时`
+                                : '本月暂无任务'}
+                            <br />
+                            工作日总工时：{known ? `${workdays.length * 8} 小时` : '调休安排未收录'}
+                        </div>
+                    </MetricWithTooltip>
                     <div>
                         <b>{records && known ? covered : '—'}</b>
                         <span>有任务工作日</span>
                     </div>
-                    <div className={records && known ? 'metric-with-dates' : undefined}>
-                        {records && known ? (
-                            <>
-                                <button
-                                    className="metric-trigger"
-                                    type="button"
-                                    aria-describedby="zentao-uncovered-dates"
-                                >
-                                    <b>{uncovered.length}</b>
-                                    <span>无覆盖工作日</span>
-                                </button>
-                                <div
-                                    className="metric-dates"
-                                    id="zentao-uncovered-dates"
-                                    role="tooltip"
-                                >
-                                    {uncovered.length
-                                        ? uncovered.map((key) => (
-                                              <time dateTime={key} key={key}>
-                                                  {uncoveredDateFormat.format(
-                                                      new Date(key + 'T04:00:00Z')
-                                                  )}
-                                              </time>
-                                          ))
-                                        : '截至今天，本月无未覆盖工作日'}
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <b>—</b>
-                                <span>无覆盖工作日</span>
-                            </>
-                        )}
-                    </div>
+                    <MetricWithTooltip
+                        label="无覆盖工作日"
+                        value={records && known ? uncovered.length : undefined}
+                        tooltipId="zentao-uncovered-dates"
+                    >
+                        {uncovered.length
+                            ? uncovered.map((key) => (
+                                  <time dateTime={key} key={key}>
+                                      {uncoveredDateFormat.format(new Date(key + 'T04:00:00Z'))}
+                                  </time>
+                              ))
+                            : '截至今天，本月无未覆盖工作日'}
+                    </MetricWithTooltip>
                 </div>
                 <div className="track">
                     <i
@@ -144,8 +172,8 @@ export default function CalendarDetails({
                     {!known
                         ? '该年的调休安排尚未收录，仅展示任务区间。'
                         : estimate
-                          ? '虚线表示任务缺少实际开始时间，区间按实际完成日期和总计消耗倒推。'
-                          : '实际起止日期齐全的任务，起止当天都计入覆盖。'}
+                        ? '虚线表示任务缺少实际开始时间，区间按实际完成日期和总计消耗倒推。'
+                        : '实际起止日期齐全的任务，起止当天都计入覆盖。'}
                 </p>
                 {missing && (missing.started > 0 || missing.finishedTaskIds.length > 0) && (
                     <p className="notice">
