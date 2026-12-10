@@ -451,6 +451,18 @@ test('normalizeGitSource 解析并规范化 Git 仓库地址及分支', () => {
     );
 });
 
+test('normalizeGitSource 保留带下划线的 GitLab 仓库路径', () => {
+    const service = createService();
+    const gitUrl = 'https://gitlab.prod.dtstack.cn/dt-insight-qa/dt_qa_ai_agent_gpt';
+
+    assert.deepEqual(service.normalizeGitSource(gitUrl, 'main'), {
+        cleanGitUrl: gitUrl,
+        cloneGitUrl: `${gitUrl}.git`,
+        targetBranch: 'main',
+        repoName: 'dt_qa_ai_agent_gpt',
+    });
+});
+
 test('getGitAuthArgs 域名白名单与空 host 防护', () => {
     const service = createService();
     service.resolveGitlabToken = () => 'test-token-123';

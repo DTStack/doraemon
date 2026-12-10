@@ -15,6 +15,7 @@ const {
 } = require('../../contracts/skill-categories');
 
 const AGENT_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GIT_REPO_NAME_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 // 宽松的 SemVer 格式校验：支持标准 SemVer，同时兼容带 v 前缀、下划线 _（如 2.1.0-SpecFlow-Agent_alpha.1）或两段式版本号
 const SEMVER_PATTERN =
     /^v?(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:\.(0|[1-9]\d*))?(?:-[\w.-]+)?(?:\+[\w.-]+)?$/i;
@@ -984,11 +985,11 @@ class AgentsService extends Service {
                 .pop()
                 .replace(/\.git$/i, '') || '';
 
-        // 严格前置校验仓库名格式，防止路径遍历或非法目录访问
-        if (!repoName || !AGENT_NAME_PATTERN.test(repoName)) {
+        // 仓库名会用作本地克隆目录名，允许下划线并限制为安全的单级路径
+        if (!GIT_REPO_NAME_PATTERN.test(repoName)) {
             this.ctx.throw(
                 400,
-                `非法的 Git 仓库名称「${repoName || cleanUrl}」，必须符合 kebab-case 规范`
+                `非法的 Git 仓库名称「${repoName || cleanUrl}」，仅支持小写字母、数字和分隔符 -、_`
             );
         }
 
