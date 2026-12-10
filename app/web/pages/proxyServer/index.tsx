@@ -28,7 +28,7 @@ import './style.scss';
 const confirm = Modal.confirm;
 const { Search } = Input;
 const { CheckableTag } = Tag;
-const { Paragraph } = Typography;
+const { Paragraph, Text } = Typography;
 
 class ProxyServer extends React.PureComponent<any, any> {
     state: any = {
@@ -510,7 +510,21 @@ class ProxyServer extends React.PureComponent<any, any> {
                 title: '目标代理服务地址',
                 key: 'target',
                 dataIndex: 'target',
-                width: '25%',
+                width: '32%',
+                render: (value: string) => {
+                    const address = value?.trim();
+                    return (
+                        <Text copyable={address ? { text: address } : false}>
+                            {address && /^https?:\/\//i.test(address) ? (
+                                <a href={address} rel="noopener noreferrer" target="_blank">
+                                    {value}
+                                </a>
+                            ) : (
+                                value
+                            )}
+                        </Text>
+                    );
+                },
             },
             {
                 title: '备注',
