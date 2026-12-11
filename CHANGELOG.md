@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.1.1](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v2.1.0...v2.1.1) (2026-12-11)
+
+
+### Features
+
+* display version in header ([cc7c390](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/cc7c3906bf933e29d6d7f43da40e9c007a68f993))
+* improve metrics reporting and charts ([cedc068](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/cedc068b4541ea1294c094da72053f13a4bc93dd))
+
 ## [2.1.0](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v2.0.0...v2.1.0) (2026-12-11)
 
 
