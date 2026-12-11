@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import type { RouteComponentProps } from 'react-router-dom';
 import {
     CodeOutlined,
     CopyOutlined,
@@ -68,12 +69,11 @@ const RelatedAgentCard: React.FC<{
     </Card>
 );
 
-interface AgentDetailContentProps {
+interface AgentDetailContentProps extends Pick<RouteComponentProps, 'history' | 'location'> {
     name: string;
-    history: { push: (path: string) => void };
 }
 
-const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }) => {
+const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history, location }) => {
     const [loading, setLoading] = useState(true);
     const [detail, setDetail] = useState<AgentDetail | null>(null);
     const [related, setRelated] = useState<AgentItem[]>([]);
@@ -81,6 +81,20 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
     const [metricsRevision, setMetricsRevision] = useState(0);
     const [settingVisible, setSettingVisible] = useState(false);
     const [settingLoading, setSettingLoading] = useState(false);
+    const query = new URLSearchParams(location.search);
+    const activeTab = query.get('tab') === 'metrics' ? 'metrics' : 'overview';
+    const requestedRange = query.get('range');
+    const metricsRange =
+        requestedRange === '7d' || requestedRange === '30d' ? requestedRange : 'all';
+
+    // 将页签和范围写入地址栏，刷新后恢复当前视图并保留其他参数
+    const updateDetailQuery = (key: 'tab' | 'range', value?: string) => {
+        const nextQuery = new URLSearchParams(location.search);
+        if (value) nextQuery.set(key, value);
+        else nextQuery.delete(key);
+        history.replace({ ...location, search: nextQuery.toString() });
+    };
+
     // 最近一次向 Git 远端检查刷新的时间
     const lastRefreshTime = useMemo(() => {
         const timeVal = detail?.lastGitRefreshAt || detail?.updatedAt;
@@ -328,7 +342,13 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
                     </div>
 
                     <div className="agent-detail-content">
-                        <Tabs key={name} defaultActiveKey="overview">
+                        <Tabs
+                            key={name}
+                            activeKey={activeTab}
+                            onChange={(tab) =>
+                                updateDetailQuery('tab', tab === 'metrics' ? tab : undefined)
+                            }
+                        >
                             <Tabs.TabPane tab="功能概览" key="overview">
                                 <div className="agent-section-stack">
                                     <Card className="agent-section-card">
@@ -508,7 +528,19 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
                                 </div>
                             </Tabs.TabPane>
                             <Tabs.TabPane tab="量化指标" key="metrics">
-                                <AgentMetrics name={name} revision={metricsRevision} />
+                                <AgentMetrics
+                                    key={metricsRange}
+                                    name={name}
+                                    range={metricsRange}
+                                    active={activeTab === 'metrics'}
+                                    revision={metricsRevision}
+                                    onRangeChange={(range) =>
+                                        updateDetailQuery(
+                                            'range',
+                                            range === 'all' ? undefined : range
+                                        )
+                                    }
+                                />
                             </Tabs.TabPane>
                         </Tabs>
                     </div>

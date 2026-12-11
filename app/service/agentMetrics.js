@@ -154,6 +154,27 @@ class AgentMetricsService extends Service {
                         },
                         transaction,
                     });
+                    // 补登记沿用该账号已有的安装记录，兼容旧安装器生成的随机事件 ID
+                    if (
+                        input.registration === true &&
+                        record.kind === 'install' &&
+                        record.gitlab_user_id !== null
+                    ) {
+                        const registered = previous
+                            ? String(previous.gitlab_user_id) === String(record.gitlab_user_id)
+                            : await AgentMetricRecord.findOne({
+                                  where: {
+                                      agent_id: agent.id,
+                                      kind: 'install',
+                                      gitlab_user_id: record.gitlab_user_id,
+                                  },
+                                  transaction,
+                              });
+                        if (registered) {
+                            accepted.push(id);
+                            continue;
+                        }
+                    }
                     if (previous) mergeRecord(previous, record);
                     if (record.kind === 'run') {
                         record.metrics_json = JSON.stringify(

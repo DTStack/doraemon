@@ -16,7 +16,8 @@ test('Agent 详情页保留 plugin 概览并接入独立的量化指标', () => 
     assert.match(component, /detail\??\.longDescription/);
     assert.match(component, /detail\??\.defaultPrompt/);
     assert.match(component, /agent-detail-content/);
-    assert.match(component, /defaultActiveKey="overview"/);
+    assert.match(component, /activeKey=\{activeTab\}/);
+    assert.match(component, /query\.get\('tab'\) === 'metrics' \? 'metrics' : 'overview'/);
     assert.match(component, /tab="量化指标"/);
     assert.match(api, /\/api\/agents\/metrics\/detail/);
     assert.doesNotMatch(component, /开场消息/);

@@ -221,15 +221,23 @@ fi
 CODEX="$(resolve_codex || true)"
 CLAUDE="$(resolve_claude || true)"
 
-# 首个新安装成功时写入队列，第二个宿主复用本次安装事件
-INSTALL_METRIC_RECORDED=0
-save_install_metrics() {
-  local was_installed="$1" host_manifest="$2" record_install=0
-  if [[ "$was_installed" -eq 0 && "$INSTALL_METRIC_RECORDED" -eq 0 ]]; then
-    record_install=1
+# 双宿主只登记一次，如果有宿主本轮首次安装，优先记录实际安装
+METRICS_MANIFEST=""
+METRICS_WAS_INSTALLED=1
+remember_host_install() {
+  if [[ -z "$METRICS_MANIFEST" || "$1" -eq 0 ]]; then
+    METRICS_WAS_INSTALLED="$1"
+    METRICS_MANIFEST="$2"
   fi
-  if python3 - "$AGENT_NAME" "$DORAEMON_URL" "$host_manifest" "$record_install" <<'PY'
+}
+
+save_install_metrics() {
+  [[ -n "$METRICS_MANIFEST" ]] || return 0
+  local manifest="$METRICS_MANIFEST"
+  METRICS_MANIFEST=""
+  if ! python3 - "$AGENT_NAME" "$DORAEMON_URL" "$manifest" "$METRICS_WAS_INSTALLED" <<'PYTHON'
 import datetime
+import fcntl
 import json
 import os
 import subprocess
@@ -237,6 +245,7 @@ import sys
 import tempfile
 import urllib.request
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -246,48 +255,107 @@ def write_json(path, value):
     os.replace(handle.name, path)
 
 
-name, url, manifest, record_install = sys.argv[1:]
+def read_json(path):
+    try:
+        value = json.loads(path.read_text())
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+@contextmanager
+def queue_lock():
+    with (queue / ".registration.lock").open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def registration_key(market, identity):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, json.dumps([market, name, identity])))
+
+
+name, url, manifest, was_installed = sys.argv[1:]
 directory = Path.home() / ".agents" / "agent-market" / "metrics" / name
 queue = directory / "installs"
 queue.mkdir(parents=True, exist_ok=True)
-write_json(directory / "source.json", {"url": url})
-if record_install == "1":
-    # 保留实际安装时刻和宿主读取的 manifest 版本
-    version = json.loads(Path(manifest).read_text()).get("version")
-    event = {
-        "kind": "install",
-        "eventId": str(uuid.uuid4()),
-        "agentVersion": version,
-        "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    }
-    try:
-        account = json.loads(subprocess.check_output(
-            ["glab", "api", "--hostname", "gitlab.prod.dtstack.cn", "user"],
-            timeout=2,
-            stderr=subprocess.DEVNULL,
-        ))
-        if type(account.get("id")) is int and account["id"] > 0:
-            event.update(gitlabUserId=account["id"], gitlabUsername=account.get("username"))
-    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
-        pass
-    write_json(queue / (event["eventId"] + ".json"), {"url": url, "record": event})
 
-# 网络失败和未确认记录留在队列，后续安装或支持指标的插件运行时补发
-pending = {}
-for file in sorted(queue.glob("*.json")):
-    try:
-        item = json.loads(file.read_text())
-        if item["url"] == url:
-            pending[file] = item["record"]
+account = {}
+try:
+    account = json.loads(subprocess.check_output(
+        ["glab", "api", "--hostname", "gitlab.prod.dtstack.cn", "user"],
+        timeout=2,
+        stderr=subprocess.DEVNULL,
+    ))
+except (OSError, subprocess.SubprocessError, ValueError):
+    pass
+user_id = account.get("id") if isinstance(account, dict) else None
+identified = type(user_id) is int and 0 < user_id <= 2**53 - 1
+
+with queue_lock():
+    # 固定迁移前已知的安装来源，之后切换市场不会改写旧任务的归属
+    source_file = directory / "source.json"
+    legacy_source = directory / "legacy-source.json"
+    if not legacy_source.exists():
+        write_json(legacy_source, {"url": read_json(source_file).get("url")})
+    write_json(source_file, {"url": url})
+
+    registration = was_installed == "1"
+    event_id = str(uuid.uuid4())
+    # 独立后缀避免旧版插件把未补齐身份的事件当成可直接上报的 JSON
+    unresolved = queue / (registration_key(url, "awaiting-identity") + ".pending-install")
+    pending_registration = read_json(unresolved)
+    pending_record = pending_registration.get("record")
+    same_account = isinstance(pending_record, dict) and pending_record.get("gitlabUserId") == user_id
+    if not registration:
+        suffix = ".json" if identified else ".pending-install"
+        file = queue / (event_id + suffix)
+    elif not identified or pending_registration.get("awaitingIdentity") or same_account:
+        file = unresolved
+    else:
+        event_id = registration_key(url, user_id)
+        file = queue / (event_id + ".json")
+
+    # 首次安装始终保留实际发生时间，补登记只有在服务端确认后才跳过
+    already_registered = (
+        registration and identified and (queue / (registration_key(url, user_id) + ".accepted")).exists()
+    )
+    pending_exists = file.exists() or (
+        file != unresolved and file.with_suffix(".rejected").exists()
+    )
+    if not already_registered and not pending_exists:
+        event = {
+            "kind": "install",
+            "eventId": event_id,
+            "agentVersion": json.loads(Path(manifest).read_text()).get("version"),
+            "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        }
+        if registration:
+            event["registration"] = True
+        if identified:
+            event.update(gitlabUserId=user_id, gitlabUsername=account.get("username"))
+        write_json(file, {"url": url, "record": event, "awaitingIdentity": not identified})
+
+    pending = {}
+    for item_file in sorted([*queue.glob("*.json"), *queue.glob("*.pending-install")]):
+        item = read_json(item_file)
+        if item.get("url") != url or not isinstance(item.get("record"), dict):
+            continue
+        if item.get("awaitingIdentity"):
+            if not identified:
+                continue
+            item["record"].update(gitlabUserId=user_id, gitlabUsername=account.get("username"))
+            item.pop("awaitingIdentity")
+            write_json(item_file, item)
+        pending[item_file] = item["record"]
         if len(pending) >= 50:
             break
-    except (OSError, ValueError, KeyError, TypeError):
-        continue
+
 if pending:
     try:
+        records = sorted(pending.values(), key=lambda event: event.get("registration") is True)
         request = urllib.request.Request(
             url + "/api/agents/metrics/report",
-            data=json.dumps({"agentName": name, "records": list(pending.values())}).encode(),
+            data=json.dumps({"agentName": name, "records": records}).encode(),
             headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(request, timeout=2) as reply:
@@ -295,20 +363,25 @@ if pending:
         if result["success"]:
             accepted = set(result["data"]["accepted"])
             rejected = {item["id"]: item["reason"] for item in result["data"].get("rejected", [])}
-            for file, event in pending.items():
-                if event["eventId"] in accepted:
-                    file.unlink(missing_ok=True)
-                elif event["eventId"] in rejected and file.exists():
-                    print("安装指标上报被拒绝：" + rejected[event["eventId"]], file=sys.stderr)
-                    file.replace(file.with_suffix(".rejected"))
+            with queue_lock():
+                for file, event in pending.items():
+                    # 发送期间工作流可能已处理原文件，只确认同一个待发事件
+                    if read_json(file).get("record") != event:
+                        continue
+                    event_id = event["eventId"]
+                    if event_id in accepted:
+                        identity = event.get("gitlabUserId")
+                        if identity:
+                            file.replace(queue / (registration_key(url, identity) + ".accepted"))
+                        else:
+                            file.unlink(missing_ok=True)
+                    elif event_id in rejected:
+                        print("安装指标上报被拒绝：" + rejected[event_id], file=sys.stderr)
+                        file.replace(file.with_suffix(".rejected"))
     except (OSError, ValueError, KeyError, TypeError):
         pass
-PY
+PYTHON
   then
-    if [[ "$record_install" -eq 1 ]]; then
-      INSTALL_METRIC_RECORDED=1
-    fi
-  else
     warn "安装指标暂存失败"
   fi
 }
@@ -353,7 +426,7 @@ install_codex() {
       || die "codex plugin add 失败"
     ok "plugin $AGENT_NAME 已安装"
   fi
-  save_install_metrics "$is_installed" "$AGENT_TARGET_DIR/.codex-plugin/plugin.json"
+  remember_host_install "$is_installed" "$AGENT_TARGET_DIR/.codex-plugin/plugin.json"
 }
 
 install_claude() {
@@ -402,7 +475,7 @@ install_claude() {
       || die "claude plugin install 失败"
     ok "plugin $AGENT_NAME 已安装"
   fi
-  save_install_metrics "$is_installed" "$AGENT_TARGET_DIR/.claude-plugin/plugin.json"
+  remember_host_install "$is_installed" "$AGENT_TARGET_DIR/.claude-plugin/plugin.json"
 }
 
 # plugin 机制不自动装依赖；所有依赖 Skill 已随插件 skills/ 快照分发，无需全局安装。
@@ -464,6 +537,9 @@ render_preflight_report() {
 
 run_preflight
 
+# 任一宿主安装成功后，即使另一宿主失败也保留这次安装结果
+trap 'save_install_metrics; rm -rf "$TMP_DIR"' EXIT
+
 if [[ -z "$CODEX" && -z "$CLAUDE" ]]; then
   log ""
   warn "未检测到 Codex 或 Claude Code CLI，仅下载解压 Agent 源码至本地，未注册插件到宿主"
@@ -473,6 +549,12 @@ else
   fi
   if [[ -n "$CLAUDE" ]]; then
     install_claude "$CLAUDE"
+  fi
+  save_install_metrics
+  # Agent 可以在宿主就绪后补报自己的本地历史指标
+  post_install="$AGENT_TARGET_DIR/post-install.sh"
+  if [[ -f "$post_install" ]]; then
+    bash "$post_install" "$DORAEMON_URL" || warn "Agent 安装后步骤未完成"
   fi
 fi
 
