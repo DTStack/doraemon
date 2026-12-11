@@ -1,0 +1,16 @@
+CHANGELOG.md
+  h_3070dc1062bb3b 5-36
+package.json
+  h_3070dc1062bb3b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0eea5ff077107d41342e589ef86bb4c11cb4e559",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
