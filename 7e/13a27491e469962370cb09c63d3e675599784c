@@ -1,0 +1,77 @@
+test/agent-detail-plugin-contract.test.js
+  s_0f636dd2a41c3d::t_d94522226b6778 19-20
+app/web/pages/agents/detail/index.tsx
+  s_0f636dd2a41c3d::t_d94522226b6778 2,6-10,12
+app/web/pages/agents/detail/AgentVersionTrend.tsx
+  s_0f636dd2a41c3d::t_fe9d5c0b1963de 3-8,17-28,41-44,47-53,63-70,73-75,77-80,204-208,237-241,243-251
+  s_0f636dd2a41c3d::t_341d79754cdac3 1-2,9-16,29-40,45-46,54-62,71-72,76,81-90,107-203,209-225,227-236,242,252-256
+  s_0f636dd2a41c3d::t_0b7ad3527a085e 91-106,226
+  s_0f636dd2a41c3d::t_2f9cdf7e9567cd 257
+app/public/install.sh
+  s_0f636dd2a41c3d::t_e8ead519bdce15 224-230,232-238,248,258-276,288,294-306,309-311,313-320,322-349,352,366-380,383,429,478,540-542,553
+  s_0f636dd2a41c3d::t_3f5f01504d3d25 240,277,282-287,289-293,554-557
+  s_0f636dd2a41c3d::t_0e248a00c3e2ce 321,355,358
+  s_0f636dd2a41c3d::t_d41b03bd8b21c2 307-308,312
+  s_0f636dd2a41c3d::t_cfb86044916843 558
+app/web/pages/agents/detail/AgentDetailContent.tsx
+  s_0f636dd2a41c3d::t_d94522226b6778 2,72,76,84-97,345-351,531-537
+  s_0f636dd2a41c3d::t_062b885ca7fa2e 538-540
+  s_0f636dd2a41c3d::t_01a6b9baf21784 541-543
+app/service/agentMetrics.js
+  s_0f636dd2a41c3d::t_629111ba31cceb 157-173
+  s_0f636dd2a41c3d::t_d6d0b73c805c06 174-176
+  s_0f636dd2a41c3d::t_e5e14255cf38d5 177
+app/web/pages/agents/detail/AgentMetrics.scss
+  s_0f636dd2a41c3d::t_c77d171697a283 84,86-87,89,91-97,100,103-116
+  s_0f636dd2a41c3d::t_c835b539f054e9 2-10
+  s_0f636dd2a41c3d::t_5af8beb412bb5b 11-16
+  s_0f636dd2a41c3d::t_341d79754cdac3 64,66-67,69,71-74,85
+app/web/pages/agents/detail/AgentMetrics.tsx
+  s_0f636dd2a41c3d::t_d94522226b6778 3-4,26-31,34-39,41,43-47,50-51,53,56-57,60,65,67,101,103-111,121,124-125,131
+  s_0f636dd2a41c3d::t_263b0851cac29e 2,7-8,11-18,153
+  s_0f636dd2a41c3d::t_5af8beb412bb5b 114
+  s_0f636dd2a41c3d::t_fc70fd9edbd432 112-113,115-120
+  h_3070dc1062bb3b 40
+.scratch/agent-metrics/ai-integration-guide.md
+  s_0f636dd2a41c3d::t_e8ead519bdce15 130
+  s_27f5fb1c2a56eb::t_868834ee533c9a 1-129,133-239
+  s_0f636dd2a41c3d::t_5293b3c91d0f88 131-132
+test/agent-metrics-registration.test.js
+  s_0f636dd2a41c3d::t_398a3273423a8d 4,6,47-51,53-59,66,71-74
+  s_0f636dd2a41c3d::t_ab9a068e51c678 1-3,5,7-46,52,60-65,67-70,75
+app/web/pages/agents/detail/metricsFormat.ts
+  s_0f636dd2a41c3d::t_57e1e357658ab7 1-8
+package.json
+  s_0f636dd2a41c3d::t_57e1e357658ab7 48
+yarn.lock
+  s_0f636dd2a41c3d::t_ba9761a04b4ab3 7013-7020,19786-19790,21467-21473
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7e13a27491e469962370cb09c63d3e675599784c",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0f636dd2a41c3d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2651b-4fb7-7852-a708-b122d3d6288a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    },
+    "s_27f5fb1c2a56eb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2630e-03c7-76b0-8574-29186a321b06",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
