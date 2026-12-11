@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v2.0.0...v2.1.0) (2026-12-11)
+
+
+### Features
+
+* add agent usage metrics ([cfdd053](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/cfdd053eba4c29ec55ef69811b06932494057b4b))
+* **agents:** add gitlab repo link and fix card hover cursor jitter ([fd2f761](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/fd2f7618ad8021687768db5dc4383b86b051f733))
+* **agents:** add market uninstall script ([cc88b9d](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/cc88b9d3b905ccf1e4329e6f06c2818a88e579ca))
+* **agents:** enhance market install script ([5f094b6](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/5f094b69bc24ba500e41193a31e55fbe0f988158))
+* **agents:** restore agent git settings and sync ([7ee7c48](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/7ee7c48ab065f1a7c58af53d1bc550f2e9f8165c))
+* **agents:** simplify install script and prompts ([44e3435](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/44e34351c8d4bb8a144042ae4353e3918fe61186))
+* **agents:** support click prompt text to copy in codex quick use ([6144e95](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/6144e95feb8dcbddf9cddfb4f338735967fde229))
+* **agents:** support git repository rename and smooth migration ([c2883a6](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/c2883a65f13463603c0745622871b2e8439eb5cd))
+* **agents:** support gitlab repo import, gitops sync and agent market plugin distribution ([#97](https://github.com/easy-team/egg-react-webpack-boilerplate/issues/97)) ([4d753d7](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/4d753d78241aff30354fc3fb018c993ecb26c1ca))
+* **agents:** support logo hover zoom preview ([4456dd0](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/4456dd0be9f1c540373231c8aa663e3b6c73e79c))
+* **agents:** update sync tooltip and set hourly sync schedule ([b02def7](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/b02def792b70caeeaf96fff4a3ac3a0dcef702c5))
+* **install:** compare diff to distinguish up-to-date and updated state ([f21b3bb](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/f21b3bb29ced79d2c508ff0c629d03fd29d971d8))
+* integrate Zentao work calendar ([0e8e0f2](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/0e8e0f2f7d70a37ce45f800b92859983a1420fe9))
+* restore skills count on card ([7e8f898](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/7e8f89850c94d74338119aef23625fefd66e2d22))
+* show task hours and subtask badges ([610cc38](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/610cc38b44f52d41eab606b447817c66643f3c4d))
+* widen and link proxy target addresses ([4706166](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/47061664b413d7ea5a7f331340a1c5c344fc6eb0))
+
+
+### Bug Fixes
+
+* **agents:** allow manifest name to differ from git repository name (#UED-310) ([8b640ae](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/8b640aef814a7a2d0c154fb031146ab88d992047)), closes [#UED-310](https://github.com/easy-team/egg-react-webpack-boilerplate/issues/UED-310)
+* **agents:** relax version format check, add logo fallback, and protect notification error handling ([64784dd](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/64784ddc243aac37d7dc73662cf4cf562c17e27f))
+* **agents:** support optional claude agents ([43a32ff](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/43a32ff6662ac267bab8b74b6392efaa79a30f09))
+* allow underscores in agent repositories ([b7f47b7](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/b7f47b7633d143f3a9571aae3bc1d4f148a0aaf0))
+* **skills:** prevent updating skill updated_at on zip download ([1776302](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/17763027b391d7f4f79e25b869ff47cb1c0e1838))
+* **web:** update socket.io connection port to 7001 ([b196f66](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/b196f6690f5aeadd86fe32d7eac8f0d92a616b53))
+
 ## [2.0.0](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v1.8.0...v2.0.0) (2026-09-09)
 
 
