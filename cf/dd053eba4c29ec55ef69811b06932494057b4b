@@ -1,0 +1,83 @@
+app/router.js
+  s_d61b746c679eb0::t_b3c817add6e905 173-174
+test/agent-detail-plugin-contract.test.js
+  s_d61b746c679eb0::t_afb5e02f7fce40 8,19-21
+app/web/pages/agents/types.ts
+  s_d61b746c679eb0::t_8f9659db27b49e 53-83,85-88
+  s_d61b746c679eb0::t_afb5e02f7fce40 84
+test/agent-detail-layout.test.js
+  s_d61b746c679eb0::t_c767cbef417330 74
+app/service/agentMetrics.js
+  s_d61b746c679eb0::t_afb5e02f7fce40 1-194
+  s_d61b746c679eb0::t_73b570dcc8d534 195-197
+  s_d61b746c679eb0::t_3a8123ca9d8203 198-234
+app/web/pages/agents/index.tsx
+  s_d61b746c679eb0::t_6bd7795019daef 98,211,231-233
+app/public/install.sh
+  s_d61b746c679eb0::t_2c5b8647ab5cea 224-296,298-300,304-315,356,405
+  s_d61b746c679eb0::t_ae7d152e7e9276 297,301-303
+app/web/pages/agents/detail/AgentMetrics.tsx
+  s_d61b746c679eb0::t_6bd7795019daef 268,272
+  s_d61b746c679eb0::t_c767cbef417330 12,44-46,134-136,145-149,151-156,158-159,238,242,258,278-282,287-289,297-303,308-317,324-341,344-353,364-367,381,384-388
+  s_d61b746c679eb0::t_ab819c6aa6685d 20-33,95
+  s_d61b746c679eb0::t_6117c6c0b8dfbe 34,36-41,47-51,54-75,85-86,92-94,96-105,109-129,140-143,157,161-171,173-189,200-234,236-237,239-241,244-246,250-257
+  s_d61b746c679eb0::t_a8189013edb913 190-199
+  s_d61b746c679eb0::t_afb5e02f7fce40 1-11,13-19,35,42-43,52-53,76-84,87-91,106-108,130-133,137-139,144,150,160,172,235,243,247-249,259-267,269-271,273-277,283-286,290-296,304-307,318-323,342-343,354-363,368-380,382-383,389-395
+app/model/agent.js
+  s_d61b746c679eb0::t_b3c817add6e905 100-107
+app/utils/agent-metrics.js
+  s_d61b746c679eb0::t_afb5e02f7fce40 1-136
+  s_d61b746c679eb0::t_ce308f056243ae 137-139
+  s_d61b746c679eb0::t_cf719f744c1d54 140-152
+app/web/pages/agents/detail/AgentDetailContent.tsx
+  s_d61b746c679eb0::t_6bd7795019daef 81,174-175
+  s_d61b746c679eb0::t_8f9659db27b49e 11,21,331-338,340,342-355,357-385,387,389-444,446,448-507,509-513
+app/web/pages/agents/detail/AgentMetrics.scss
+  s_d61b746c679eb0::t_6117c6c0b8dfbe 1-166
+app/controller/agents.js
+  s_d61b746c679eb0::t_b3c817add6e905 14-25
+app/web/api/url.ts
+  s_d61b746c679eb0::t_8f9659db27b49e 416-419
+sql/doraemon.sql
+  s_d61b746c679eb0::t_b3c817add6e905 406-407,417-433
+  s_d61b746c679eb0::t_0cef1769907da6 434
+.scratch/agent-metrics/design.md
+  s_27f5fb1c2a56eb::t_117bff830223d9 29,139,279
+  s_27f5fb1c2a56eb::t_88892d41ee34df 1-28,30-138,140-278,280-309
+app/service/agents.js
+  s_d61b746c679eb0::t_6f4ce9975129ba 25-27,100-106,1249-1254,1259-1270,1406,1528
+  s_d61b746c679eb0::t_b3c817add6e905 12,31-34,38,71,82-99,107-117,1244-1248,1255-1258,1407-1413,1420
+  s_d61b746c679eb0::t_b2032898953b28 28-30
+  s_d61b746c679eb0::t_5dc03dcd058c13 1414-1419
+app/model/agent_metric_record.js
+  s_d61b746c679eb0::t_0e3836e3ff4f16 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cfdd053eba4c29ec55ef69811b06932494057b4b",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_27f5fb1c2a56eb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2630e-03c7-76b0-8574-29186a321b06",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    },
+    "s_d61b746c679eb0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26493-63b8-7883-8e45-4ed1eee4a5bd",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
