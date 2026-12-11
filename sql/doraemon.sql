@@ -403,6 +403,8 @@ CREATE TABLE `agents` (
   `git_branch` varchar(100) NOT NULL DEFAULT 'master' COMMENT 'GitLab 仓库分支',
   `last_git_refresh_at` datetime DEFAULT NULL COMMENT '最近一次刷新/检查 Git 时间',
   `last_git_sync_at` datetime DEFAULT NULL COMMENT '最近一次代码变动同步时间',
+  `metrics_config` longtext COMMENT '当前有效的指标定义',
+  `version_first_seen` longtext COMMENT '各版本首次同步时间',
   `is_delete` tinyint NOT NULL DEFAULT '0' COMMENT '是否删除',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -411,6 +413,24 @@ CREATE TABLE `agents` (
   KEY `idx_agents_category` (`category`),
   KEY `idx_agents_updated_at` (`updated_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Agent 条目表';
+
+CREATE TABLE `agent_metric_records` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `agent_id` int NOT NULL,
+  `kind` varchar(8) NOT NULL,
+  `record_id` varchar(128) NOT NULL,
+  `agent_version` varchar(64) DEFAULT NULL,
+  `task_id` varchar(128) DEFAULT NULL,
+  `gitlab_user_id` bigint DEFAULT NULL,
+  `gitlab_username` varchar(255) DEFAULT NULL,
+  `occurred_at` datetime(3) DEFAULT NULL,
+  `metrics_json` longtext,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_agent_metric_record` (`agent_id`, `kind`, `record_id`),
+  KEY `idx_agent_metric_occurred` (`agent_id`, `kind`, `occurred_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='Agent 安装及运行指标';
 
 -- ----------------------------
 -- Table structure for agent_skills

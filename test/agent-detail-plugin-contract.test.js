@@ -5,7 +5,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-test('Agent 详情页只展示 plugin manifest 字段', () => {
+test('Agent 详情页保留 plugin 概览并接入独立的量化指标', () => {
     const component = fs.readFileSync(
         path.join(ROOT, 'app/web/pages/agents/detail/AgentDetailContent.tsx'),
         'utf8'
@@ -16,7 +16,9 @@ test('Agent 详情页只展示 plugin manifest 字段', () => {
     assert.match(component, /detail\??\.longDescription/);
     assert.match(component, /detail\??\.defaultPrompt/);
     assert.match(component, /agent-detail-content/);
-    assert.doesNotMatch(component, /<Tabs|<TabPane|agent-detail-tabs/);
+    assert.match(component, /defaultActiveKey="overview"/);
+    assert.match(component, /tab="量化指标"/);
+    assert.match(api, /\/api\/agents\/metrics\/detail/);
     assert.doesNotMatch(component, /开场消息/);
     assert.doesNotMatch(component, /核心工作流/);
     assert.doesNotMatch(component, /Agent 能力/);

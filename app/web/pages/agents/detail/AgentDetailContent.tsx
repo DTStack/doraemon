@@ -8,7 +8,7 @@ import {
     SettingOutlined,
     SyncOutlined,
 } from '@ant-design/icons';
-import { Button, Card, Empty, message, Space, Spin, Tag, Tooltip, Typography } from 'antd';
+import { Button, Card, Empty, message, Space, Spin, Tabs, Tag, Tooltip, Typography } from 'antd';
 import moment from 'moment';
 
 import { API } from '@/api';
@@ -18,6 +18,7 @@ import { buildAgentDetailCodexPrompt, buildCodexNewThreadUrl } from '../codex-bu
 import { AgentGitOpsModal } from '../components/AgentGitOpsModal';
 import { AgentLogo } from '../components/AgentLogo';
 import type { AgentDetail, AgentItem, AgentSkill } from '../types';
+import AgentMetrics from './AgentMetrics';
 import './style.scss';
 
 const { Paragraph, Text, Title } = Typography;
@@ -77,6 +78,7 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
     const [detail, setDetail] = useState<AgentDetail | null>(null);
     const [related, setRelated] = useState<AgentItem[]>([]);
     const [syncing, setSyncing] = useState(false);
+    const [metricsRevision, setMetricsRevision] = useState(0);
     const [settingVisible, setSettingVisible] = useState(false);
     const [settingLoading, setSettingLoading] = useState(false);
     // 最近一次向 Git 远端检查刷新的时间
@@ -169,6 +171,8 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
                 message.error(res.msg || '同步失败');
                 return;
             }
+            if (res.data?.metricsWarning) message.warning(res.data.metricsWarning);
+            setMetricsRevision((value) => value + 1);
             // 若远端仓库改名发生 Agent 重命名迁移，提示并自动平滑重定向至新详情页
             const newAgentName = res.data?.name;
             if (newAgentName && newAgentName !== detail.name) {
@@ -324,163 +328,189 @@ const AgentDetailContent: React.FC<AgentDetailContentProps> = ({ name, history }
                     </div>
 
                     <div className="agent-detail-content">
-                        <div className="agent-section-stack">
-                            <Card className="agent-section-card">
-                                <Title level={4}>功能概览</Title>
-                                <div className="agent-intro-panel agent-profile-copy agent-overview-description">
-                                    <Paragraph>{detail.description || '暂无描述'}</Paragraph>
-                                </div>
-                            </Card>
-
-                            <Card className="agent-section-card">
-                                <div className="agent-intro-sections">
-                                    <div className="agent-intro-block">
-                                        <div className="agent-intro-block-head">
-                                            <Title level={4}>Agent 简介</Title>
+                        <Tabs key={name} defaultActiveKey="overview">
+                            <Tabs.TabPane tab="功能概览" key="overview">
+                                <div className="agent-section-stack">
+                                    <Card className="agent-section-card">
+                                        <div className="agent-intro-panel agent-profile-copy agent-overview-description">
+                                            <Paragraph>
+                                                {detail.description || '暂无描述'}
+                                            </Paragraph>
                                         </div>
-                                        <div className="agent-intro-panel agent-profile-copy">
-                                            {introBlocks.introParagraphs.map(
-                                                (item: string, index: number) => (
-                                                    <Paragraph
-                                                        key={`${index}-${item.slice(0, 12)}`}
-                                                    >
-                                                        {item}
-                                                    </Paragraph>
-                                                )
-                                            )}
-                                        </div>
-                                    </div>
+                                    </Card>
 
-                                    <div className="agent-intro-block">
-                                        <div className="agent-intro-block-head">
-                                            <Title level={4}>快速使用（Codex）</Title>
+                                    <Card className="agent-section-card">
+                                        <div className="agent-intro-sections">
+                                            <div className="agent-intro-block">
+                                                <div className="agent-intro-block-head">
+                                                    <Title level={4}>Agent 简介</Title>
+                                                </div>
+                                                <div className="agent-intro-panel agent-profile-copy">
+                                                    {introBlocks.introParagraphs.map(
+                                                        (item: string, index: number) => (
+                                                            <Paragraph
+                                                                key={`${index}-${item.slice(
+                                                                    0,
+                                                                    12
+                                                                )}`}
+                                                            >
+                                                                {item}
+                                                            </Paragraph>
+                                                        )
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="agent-intro-block">
+                                                <div className="agent-intro-block-head">
+                                                    <Title level={4}>快速使用（Codex）</Title>
+                                                    <Tag className="agent-intro-count">
+                                                        {introBlocks.openingQuestions.length} 个
+                                                    </Tag>
+                                                </div>
+                                                <div className="agent-prompts agent-prompts-compact">
+                                                    {introBlocks.openingQuestions.length > 0 ? (
+                                                        introBlocks.openingQuestions.map(
+                                                            (item: any, index: number) => {
+                                                                const promptText =
+                                                                    typeof item === 'string'
+                                                                        ? item
+                                                                        : item?.prompt ||
+                                                                          item?.title ||
+                                                                          '';
+                                                                return (
+                                                                    <Card
+                                                                        key={`${
+                                                                            item.title || index
+                                                                        }-${index}`}
+                                                                        size="small"
+                                                                        className="agent-intro-panel agent-question-card"
+                                                                    >
+                                                                        <div className="agent-question-card-body">
+                                                                            <div className="agent-intro-icon-wrap is-question">
+                                                                                <QuestionCircleOutlined />
+                                                                            </div>
+                                                                            <Tooltip title="点击复制">
+                                                                                <div
+                                                                                    className="agent-question-copy"
+                                                                                    onClick={(
+                                                                                        event
+                                                                                    ) => {
+                                                                                        event.stopPropagation();
+                                                                                        // 点击提示词文本区域直接复制到剪贴板
+                                                                                        if (
+                                                                                            promptText
+                                                                                        ) {
+                                                                                            copyToClipboard(
+                                                                                                promptText,
+                                                                                                '复制成功'
+                                                                                            );
+                                                                                        }
+                                                                                    }}
+                                                                                >
+                                                                                    <Paragraph>
+                                                                                        {promptText}
+                                                                                    </Paragraph>
+                                                                                </div>
+                                                                            </Tooltip>
+                                                                            <Button
+                                                                                size="small"
+                                                                                className="agent-question-quick-use"
+                                                                                icon={
+                                                                                    <span className="agent-question-quick-use-icon">
+                                                                                        <CodeOutlined />
+                                                                                    </span>
+                                                                                }
+                                                                                onClick={() =>
+                                                                                    openCodexInstall(
+                                                                                        item
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                快捷使用
+                                                                            </Button>
+                                                                        </div>
+                                                                    </Card>
+                                                                );
+                                                            }
+                                                        )
+                                                    ) : (
+                                                        <Empty
+                                                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                                            description="暂无数据"
+                                                        />
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </Card>
+
+                                    <Card className="agent-section-card">
+                                        <div className="agent-skills-head">
+                                            <Title level={4}>Skills</Title>
                                             <Tag className="agent-intro-count">
-                                                {introBlocks.openingQuestions.length} 个
+                                                {detail.skills ? detail.skills.length : 0} 个
                                             </Tag>
                                         </div>
-                                        <div className="agent-prompts agent-prompts-compact">
-                                            {introBlocks.openingQuestions.length > 0 ? (
-                                                introBlocks.openingQuestions.map(
-                                                    (item: any, index: number) => {
-                                                        const promptText =
-                                                            typeof item === 'string'
-                                                                ? item
-                                                                : item?.prompt || item?.title || '';
-                                                        return (
-                                                            <Card
-                                                                key={`${
-                                                                    item.title || index
-                                                                }-${index}`}
-                                                                size="small"
-                                                                className="agent-intro-panel agent-question-card"
+                                        {detail.skills && detail.skills.length > 0 ? (
+                                            <div className="agent-skill-grid">
+                                                {detail.skills.map(
+                                                    (skill: AgentSkill, index: number) => (
+                                                        <Card
+                                                            key={`${skill.slug}-${index}`}
+                                                            size="small"
+                                                            hoverable={skill.installed}
+                                                            className={`agent-skill-card ${
+                                                                skill.installed
+                                                                    ? 'is-clickable'
+                                                                    : 'is-disabled'
+                                                            }`}
+                                                            onClick={() => {
+                                                                if (!skill.installed) return;
+                                                                if (typeof window !== 'undefined') {
+                                                                    const base =
+                                                                        skill.parentSlug &&
+                                                                        skill.parentSlug !==
+                                                                            skill.slug
+                                                                            ? `/page/skills/${skill.parentSlug}/${skill.slug}`
+                                                                            : `/page/skills/${skill.slug}`;
+                                                                    window.open(
+                                                                        base,
+                                                                        '_blank',
+                                                                        'noopener,noreferrer'
+                                                                    );
+                                                                }
+                                                            }}
+                                                        >
+                                                            <div className="agent-skill-card-title">
+                                                                <span>{skill.name}</span>
+                                                                {!skill.installed ? (
+                                                                    <Tag>暂未收录</Tag>
+                                                                ) : null}
+                                                            </div>
+                                                            <Paragraph
+                                                                ellipsis={{ rows: 2 }}
+                                                                className="agent-skill-card-description"
                                                             >
-                                                                <div className="agent-question-card-body">
-                                                                    <div className="agent-intro-icon-wrap is-question">
-                                                                        <QuestionCircleOutlined />
-                                                                    </div>
-                                                                    <Tooltip title="点击复制">
-                                                                        <div
-                                                                            className="agent-question-copy"
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                // 点击提示词文本区域直接复制到剪贴板
-                                                                                if (promptText) {
-                                                                                    copyToClipboard(
-                                                                                        promptText,
-                                                                                        '复制成功'
-                                                                                    );
-                                                                                }
-                                                                            }}
-                                                                        >
-                                                                            <Paragraph>
-                                                                                {promptText}
-                                                                            </Paragraph>
-                                                                        </div>
-                                                                    </Tooltip>
-                                                                    <Button
-                                                                        size="small"
-                                                                        className="agent-question-quick-use"
-                                                                        icon={
-                                                                            <span className="agent-question-quick-use-icon">
-                                                                                <CodeOutlined />
-                                                                            </span>
-                                                                        }
-                                                                        onClick={() =>
-                                                                            openCodexInstall(item)
-                                                                        }
-                                                                    >
-                                                                        快捷使用
-                                                                    </Button>
-                                                                </div>
-                                                            </Card>
-                                                        );
-                                                    }
-                                                )
-                                            ) : (
-                                                <Empty
-                                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                                    description="暂无数据"
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
+                                                                {skill.description || '暂无描述'}
+                                                            </Paragraph>
+                                                        </Card>
+                                                    )
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <Empty
+                                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                                description="暂无 Skills"
+                                            />
+                                        )}
+                                    </Card>
                                 </div>
-                            </Card>
-
-                            <Card className="agent-section-card">
-                                <div className="agent-skills-head">
-                                    <Title level={4}>Skills</Title>
-                                    <Tag className="agent-intro-count">
-                                        {detail.skills ? detail.skills.length : 0} 个
-                                    </Tag>
-                                </div>
-                                {detail.skills && detail.skills.length > 0 ? (
-                                    <div className="agent-skill-grid">
-                                        {detail.skills.map((skill: AgentSkill, index: number) => (
-                                            <Card
-                                                key={`${skill.slug}-${index}`}
-                                                size="small"
-                                                hoverable={skill.installed}
-                                                className={`agent-skill-card ${
-                                                    skill.installed ? 'is-clickable' : 'is-disabled'
-                                                }`}
-                                                onClick={() => {
-                                                    if (!skill.installed) return;
-                                                    if (typeof window !== 'undefined') {
-                                                        const base =
-                                                            skill.parentSlug &&
-                                                            skill.parentSlug !== skill.slug
-                                                                ? `/page/skills/${skill.parentSlug}/${skill.slug}`
-                                                                : `/page/skills/${skill.slug}`;
-                                                        window.open(
-                                                            base,
-                                                            '_blank',
-                                                            'noopener,noreferrer'
-                                                        );
-                                                    }
-                                                }}
-                                            >
-                                                <div className="agent-skill-card-title">
-                                                    <span>{skill.name}</span>
-                                                    {!skill.installed ? <Tag>暂未收录</Tag> : null}
-                                                </div>
-                                                <Paragraph
-                                                    ellipsis={{ rows: 2 }}
-                                                    className="agent-skill-card-description"
-                                                >
-                                                    {skill.description || '暂无描述'}
-                                                </Paragraph>
-                                            </Card>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <Empty
-                                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                        description="暂无 Skills"
-                                    />
-                                )}
-                            </Card>
-                        </div>
+                            </Tabs.TabPane>
+                            <Tabs.TabPane tab="量化指标" key="metrics">
+                                <AgentMetrics name={name} revision={metricsRevision} />
+                            </Tabs.TabPane>
+                        </Tabs>
                     </div>
                 </main>
 

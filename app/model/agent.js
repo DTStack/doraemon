@@ -97,6 +97,14 @@ module.exports = (app) => {
                 allowNull: true,
                 comment: '最近一次代码变动同步时间',
             },
+            metrics_config: {
+                type: TEXT('long'),
+                comment: '当前有效的指标定义',
+            },
+            version_first_seen: {
+                type: TEXT('long'),
+                comment: '各版本首次同步时间',
+            },
             is_delete: {
                 type: TINYINT,
                 allowNull: false,

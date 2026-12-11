@@ -11,6 +11,18 @@ class AgentsController extends Controller {
         this.ctx.body = this.app.utils.response(true, data);
     }
 
+    // 查询单个 Agent 的市场指标
+    async getAgentMetrics() {
+        const data = await this.ctx.service.agentMetrics.detail(this.ctx.query);
+        this.ctx.body = this.app.utils.response(true, data);
+    }
+
+    // 接收客户端批量上报并逐条确认
+    async reportAgentMetrics() {
+        const data = await this.ctx.service.agentMetrics.report(this.ctx.request.body || {});
+        this.ctx.body = this.app.utils.response(true, data);
+    }
+
     async getAgentAsset() {
         const { stream, mimeType, cacheControl } =
             await this.ctx.service.agents.getAgentAssetStream(this.ctx.query);

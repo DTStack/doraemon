@@ -50,3 +50,39 @@ export interface AgentDetail extends AgentItem {
     capabilities: AgentCapability[];
     skills: AgentSkill[];
 }
+
+export type AgentMetricsRange = '7d' | '30d' | 'all';
+
+export interface AgentMetricDefinition {
+    key: string;
+    name: string;
+    description: string;
+    type: 'rate';
+}
+
+export interface AgentMetricRate {
+    numerator: number;
+    denominator: number;
+}
+
+export interface AgentMetricRow {
+    taskCount: number;
+    metrics: Record<string, AgentMetricRate>;
+}
+
+export interface AgentMetricVersion extends AgentMetricRow {
+    version: string | null;
+}
+
+export interface AgentMetricsDetail {
+    summary: {
+        installUsers: number;
+        activeUsers: number;
+        runCount: number;
+        taskCount: number;
+    };
+    hasRecords: boolean;
+    definitions: AgentMetricDefinition[];
+    overall: AgentMetricRow;
+    versions: AgentMetricVersion[];
+}

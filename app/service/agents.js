@@ -9,6 +9,7 @@ const execFileAsync = util.promisify(execFile);
 
 const { normalizeRelativePath, extractSkillMdName } = require('../utils/skill-utils');
 const { resolveSkillIdentifier, sanitizeInstallKeySegment } = require('../utils/skill-install-key');
+const { parseMetricsConfig } = require('../utils/agent-metrics');
 const {
     isValidSkillCategory,
     SKILL_CATEGORY_OPTIONS,
@@ -21,9 +22,20 @@ const SEMVER_PATTERN =
     /^v?(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:\.(0|[1-9]\d*))?(?:-[\w.-]+)?(?:\+[\w.-]+)?$/i;
 const GIT_BRANCH_PATTERN = /^[a-zA-Z0-9_][a-zA-Z0-9_.\-/]*$/;
 const DEFAULT_GIT_TIMEOUT_MS = 60000;
+const GIT_SYNC_ATTRIBUTES = [
+    'id',
+    'name',
+    'git_url',
+    'git_branch',
+    'category',
+    'content_hash',
+    'last_git_sync_at',
+    'updated_at',
+];
 
 // 正在执行 Git 同步的仓库集合，防止并发执行导致 index.lock 冲突
 const activeSyncRepos = new Set();
+const metricsSchemaReady = new WeakMap();
 
 class AgentsService extends Service {
     constructor(ctx) {
@@ -56,6 +68,7 @@ class AgentsService extends Service {
             await AgentSkill.sync();
             await this.ensureAgentSkillsTableCompatible();
             await this.ensureAgentsTableCompatible();
+            await this.ensureMetricsSchema();
             this.storageReady = true;
         })();
 
@@ -64,6 +77,42 @@ class AgentsService extends Service {
         } finally {
             this.storageReadyPromise = null;
         }
+    }
+
+    // 每个 Worker 只检查一次存量字段，允许其他 Worker 同时完成迁移
+    async ensureMetricsSchema() {
+        if (!metricsSchemaReady.has(this.app)) {
+            const migrate = async () => {
+                const queryInterface = this.app.model.getQueryInterface();
+                const table = await queryInterface.describeTable('agents');
+                for (const column of ['metrics_config', 'version_first_seen']) {
+                    if (table[column]) continue;
+                    try {
+                        await queryInterface.addColumn('agents', column, {
+                            type: this.app.Sequelize.TEXT('long'),
+                            allowNull: true,
+                        });
+                    } catch (error) {
+                        if (error.original?.code !== 'ER_DUP_FIELDNAME') throw error;
+                    }
+                }
+                const { AgentMetricRecord } = this.app.model;
+                try {
+                    await AgentMetricRecord.sync();
+                } catch (error) {
+                    if (error.original?.code !== 'ER_DUP_KEYNAME') throw error;
+                    await AgentMetricRecord.sync();
+                }
+            };
+            metricsSchemaReady.set(
+                this.app,
+                migrate().catch((error) => {
+                    metricsSchemaReady.delete(this.app);
+                    throw error;
+                })
+            );
+        }
+        await metricsSchemaReady.get(this.app);
     }
 
     // 兼容历史 agent_skills 表结构，若存在 relation_type 且非空则修改为允许 NULL
@@ -1192,6 +1241,33 @@ class AgentsService extends Service {
                 this.ctx.throw(500, `解析 Git HEAD 提交哈希失败: ${e.message}`);
             }
 
+            // 读取当前提交的普通文件，避免外部链接或残留工作区文件改变指标配置
+            let metricsConfig = null;
+            let metricsWarning;
+            try {
+                const { stdout: entry } = await this.runGitCommand(
+                    ['ls-tree', contentHash, '--', 'metrics.json'],
+                    { cwd: targetDir }
+                );
+                if (entry.trim()) {
+                    if (!/^100(?:644|755) blob /.test(entry)) {
+                        throw new Error('metrics.json 必须是仓库中的普通文件');
+                    }
+                    const { stdout } = await this.runGitCommand(
+                        ['show', `${contentHash}:metrics.json`],
+                        {
+                            cwd: targetDir,
+                        }
+                    );
+                    metricsConfig = JSON.stringify(parseMetricsConfig(stdout));
+                }
+            } catch (error) {
+                metricsWarning = this.sanitizeErrorMessage(error.message);
+                this.ctx.logger.warn(
+                    `[agents] ${validated.name} 指标配置读取失败: ${metricsWarning}`
+                );
+            }
+
             // 4. 解析 Logo 资源
             let logo = null;
             const LOGO_ALLOWED = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp', 'logo.svg'];
@@ -1327,6 +1403,21 @@ class AgentsService extends Service {
 
             // 6. 数据库持久化（归档已就绪，安全提交事务）
             await this.app.model.transaction(async (transaction) => {
+                // 锁定当前记录后补入版本历史，避免并行同步覆盖已知版本的时间
+                const previous =
+                    existing &&
+                    (await Agent.findOne({
+                        where: { id: existing.id },
+                        transaction,
+                        lock: transaction.LOCK?.UPDATE,
+                    }));
+                const versionFirstSeen = JSON.parse(previous?.version_first_seen || '{}');
+                const version = validated.version;
+                if (version && !Object.hasOwn(versionFirstSeen, version)) {
+                    versionFirstSeen[version] = now.toISOString();
+                }
+                agentPayload.version_first_seen = JSON.stringify(versionFirstSeen);
+                if (!metricsWarning) agentPayload.metrics_config = metricsConfig;
                 if (!existing) {
                     const created = await Agent.create(agentPayload, { transaction });
                     agentId = created.id;
@@ -1394,6 +1485,7 @@ class AgentsService extends Service {
                 updated: !!existing,
                 contentHash,
                 isContentChanged,
+                ...(metricsWarning && { metricsWarning }),
             };
         } finally {
             lockNames.forEach((lockName) => activeSyncRepos.delete(lockName));
@@ -1406,6 +1498,7 @@ class AgentsService extends Service {
             this.ctx.throw(400, '缺少 Agent 名称');
         }
         const agent = await this.app.model.Agent.findOne({
+            attributes: GIT_SYNC_ATTRIBUTES,
             where: {
                 name,
                 is_delete: 0,
@@ -1432,12 +1525,14 @@ class AgentsService extends Service {
             version: result.version,
             contentHash: result.contentHash,
             isContentChanged: result.isContentChanged,
+            ...(result.metricsWarning && { metricsWarning: result.metricsWarning }),
         };
     }
 
     // 全量同步所有配置了 Git 仓库的 Agent
     async syncAllGitAgents() {
         const agents = await this.app.model.Agent.findAll({
+            attributes: GIT_SYNC_ATTRIBUTES,
             where: {
                 is_delete: 0,
                 git_url: { [this.app.Sequelize.Op.ne]: null },
@@ -1465,6 +1560,7 @@ class AgentsService extends Service {
                     version: result.version,
                     contentHash: result.contentHash,
                     isContentChanged: result.isContentChanged,
+                    ...(result.metricsWarning && { metricsWarning: result.metricsWarning }),
                 });
             } catch (error) {
                 this.ctx.logger.error(`[agents] 同步 Agent ${agent.name} 失败: ${error.message}`);
@@ -1481,6 +1577,7 @@ class AgentsService extends Service {
             this.ctx.throw(400, '缺少 Agent 名称');
         }
         const agent = await this.app.model.Agent.findOne({
+            attributes: GIT_SYNC_ATTRIBUTES,
             where: {
                 name,
                 is_delete: 0,
@@ -1561,6 +1658,7 @@ class AgentsService extends Service {
                 version: syncResult.version,
                 contentHash: syncResult.contentHash,
                 isContentChanged: syncResult.isContentChanged,
+                ...(syncResult.metricsWarning && { metricsWarning: syncResult.metricsWarning }),
             };
         }
 

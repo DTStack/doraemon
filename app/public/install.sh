@@ -221,6 +221,98 @@ fi
 CODEX="$(resolve_codex || true)"
 CLAUDE="$(resolve_claude || true)"
 
+# 首个新安装成功时写入队列，第二个宿主复用本次安装事件
+INSTALL_METRIC_RECORDED=0
+save_install_metrics() {
+  local was_installed="$1" host_manifest="$2" record_install=0
+  if [[ "$was_installed" -eq 0 && "$INSTALL_METRIC_RECORDED" -eq 0 ]]; then
+    record_install=1
+  fi
+  if python3 - "$AGENT_NAME" "$DORAEMON_URL" "$host_manifest" "$record_install" <<'PY'
+import datetime
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import uuid
+from pathlib import Path
+
+
+def write_json(path, value):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
+        json.dump(value, handle)
+    os.replace(handle.name, path)
+
+
+name, url, manifest, record_install = sys.argv[1:]
+directory = Path.home() / ".agents" / "agent-market" / "metrics" / name
+queue = directory / "installs"
+queue.mkdir(parents=True, exist_ok=True)
+write_json(directory / "source.json", {"url": url})
+if record_install == "1":
+    # 保留实际安装时刻和宿主读取的 manifest 版本
+    version = json.loads(Path(manifest).read_text()).get("version")
+    event = {
+        "kind": "install",
+        "eventId": str(uuid.uuid4()),
+        "agentVersion": version,
+        "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+    try:
+        account = json.loads(subprocess.check_output(
+            ["glab", "api", "--hostname", "gitlab.prod.dtstack.cn", "user"],
+            timeout=2,
+            stderr=subprocess.DEVNULL,
+        ))
+        if type(account.get("id")) is int and account["id"] > 0:
+            event.update(gitlabUserId=account["id"], gitlabUsername=account.get("username"))
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        pass
+    write_json(queue / (event["eventId"] + ".json"), {"url": url, "record": event})
+
+# 网络失败和未确认记录留在队列，后续安装或支持指标的插件运行时补发
+pending = {}
+for file in sorted(queue.glob("*.json")):
+    try:
+        item = json.loads(file.read_text())
+        if item["url"] == url:
+            pending[file] = item["record"]
+        if len(pending) >= 50:
+            break
+    except (OSError, ValueError, KeyError, TypeError):
+        continue
+if pending:
+    try:
+        request = urllib.request.Request(
+            url + "/api/agents/metrics/report",
+            data=json.dumps({"agentName": name, "records": list(pending.values())}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=2) as reply:
+            result = json.load(reply)
+        if result["success"]:
+            accepted = set(result["data"]["accepted"])
+            rejected = {item["id"]: item["reason"] for item in result["data"].get("rejected", [])}
+            for file, event in pending.items():
+                if event["eventId"] in accepted:
+                    file.unlink(missing_ok=True)
+                elif event["eventId"] in rejected and file.exists():
+                    print("安装指标上报被拒绝：" + rejected[event["eventId"]], file=sys.stderr)
+                    file.replace(file.with_suffix(".rejected"))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+PY
+  then
+    if [[ "$record_install" -eq 1 ]]; then
+      INSTALL_METRIC_RECORDED=1
+    fi
+  else
+    warn "安装指标暂存失败"
+  fi
+}
+
 # 注册 marketplace + 安装/更新 plugin（自动探测已安装状态，支持重复执行时覆盖更新）
 install_codex() {
   local cli="$1"
@@ -261,6 +353,7 @@ install_codex() {
       || die "codex plugin add 失败"
     ok "plugin $AGENT_NAME 已安装"
   fi
+  save_install_metrics "$is_installed" "$AGENT_TARGET_DIR/.codex-plugin/plugin.json"
 }
 
 install_claude() {
@@ -309,6 +402,7 @@ install_claude() {
       || die "claude plugin install 失败"
     ok "plugin $AGENT_NAME 已安装"
   fi
+  save_install_metrics "$is_installed" "$AGENT_TARGET_DIR/.claude-plugin/plugin.json"
 }
 
 # plugin 机制不自动装依赖；所有依赖 Skill 已随插件 skills/ 快照分发，无需全局安装。

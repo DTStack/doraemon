@@ -413,6 +413,10 @@ export default {
         method: 'get',
         url: '/api/agents/detail',
     },
+    getAgentMetrics: {
+        method: 'get',
+        url: '/api/agents/metrics/detail',
+    },
     getRelatedAgents: {
         method: 'get',
         url: '/api/agents/related',

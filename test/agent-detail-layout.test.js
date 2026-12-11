@@ -71,7 +71,7 @@ test('Agent 开场问题卡片提供调起 Codex 的快捷使用入口', () => {
     assert.match(component, /buildAgentDetailCodexPrompt/);
     assert.match(component, /buildCodexNewThreadUrl/);
     assert.match(component, /className="agent-question-quick-use"/);
-    assert.match(component, /openCodexInstall\(item\)/);
+    assert.match(component, /openCodexInstall\(\s*item\s*\)/);
     assert.match(component, /快捷使用/);
     assert.match(style, /\.agent-question-quick-use/);
 });

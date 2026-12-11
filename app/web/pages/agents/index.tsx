@@ -95,6 +95,7 @@ const AgentMarket: React.FC<AgentMarketProps> = ({ history }) => {
                 return;
             }
             const displayName = agent.displayName || agent.name;
+            if (response.data?.metricsWarning) message.warning(response.data.metricsWarning);
             // 根据远端代码是否发生变更给出差异化反馈
             if (response.data?.isContentChanged) {
                 message.success(`已成功同步【${displayName}】的最新代码`);
@@ -207,6 +208,7 @@ const AgentMarket: React.FC<AgentMarketProps> = ({ history }) => {
             }
 
             message.success('导入成功');
+            if (response.data?.metricsWarning) message.warning(response.data.metricsWarning);
             setImportVisible(false);
             fetchAgents(queryRef.current);
         } catch (error) {
@@ -226,6 +228,9 @@ const AgentMarket: React.FC<AgentMarketProps> = ({ history }) => {
                 return;
             }
             message.success('同步触发成功');
+            response.data?.forEach((agent: { name: string; metricsWarning?: string }) => {
+                if (agent.metricsWarning) message.warning(`${agent.name}：${agent.metricsWarning}`);
+            });
             fetchAgents(queryRef.current);
         } catch (error: any) {
             message.error(error?.message || '同步失败');

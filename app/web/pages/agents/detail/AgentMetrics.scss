@@ -1,0 +1,166 @@
+.agent-metrics {
+    --agent-metrics-plot-height: clamp(236px, 26vw, 340px);
+    --agent-metrics-plot-top: 12px;
+    .agent-metrics-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 16px;
+    }
+    .agent-metrics-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: 12px;
+        row-gap: 4px;
+        margin: 0 0 18px;
+        button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 4px;
+            color: #333;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            &[aria-pressed="false"] {
+                color: #8A919C;
+            }
+        }
+    }
+    .agent-metrics-swatch {
+        position: relative;
+        display: inline-block;
+        width: 23px;
+        height: 2px;
+        background: currentcolor;
+        &::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 11px;
+            height: 11px;
+            background: #FFF;
+            border: 2px solid currentcolor;
+            border-radius: 50%;
+            content: "";
+            transform: translate(-50%, -50%);
+        }
+    }
+    .agent-metrics-chart {
+        display: flex;
+    }
+    .agent-metrics-axis {
+        position: relative;
+        width: 43px;
+        height: var(--agent-metrics-plot-height);
+        margin-top: var(--agent-metrics-plot-top);
+        flex-shrink: 0;
+        color: #6E7079;
+        font-variant-numeric: tabular-nums;
+        span {
+            position: absolute;
+            right: 0;
+            transform: translateY(-50%);
+        }
+    }
+    .agent-metrics-scroll {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+    }
+    .agent-metrics-plot-frame {
+        padding: var(--agent-metrics-plot-top) 27px 0 24px;
+    }
+    .agent-metrics-plot {
+        position: relative;
+        height: var(--agent-metrics-plot-height);
+        svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+    }
+    .agent-metrics-point {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        background: #FFF;
+        border: 2px solid;
+        border-radius: 50%;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+    }
+    .agent-metrics-version-hit {
+        position: absolute;
+        top: -5px;
+        bottom: -5px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        cursor: crosshair;
+        span {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            display: none;
+            border-left: 1px dashed #9AA4B2;
+            pointer-events: none;
+        }
+        &:hover span,
+        &:focus-visible span {
+            display: block;
+        }
+    }
+    .agent-metrics-versions {
+        position: relative;
+        height: 42px;
+        color: #6E7079;
+        text-align: center;
+        span {
+            position: absolute;
+            top: 0;
+            max-width: 76px;
+            padding-top: 8px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transform: translateX(-50%);
+            &::before {
+                position: absolute;
+                top: 0;
+                left: 50%;
+                width: 1px;
+                height: 5px;
+                background: #6E7079;
+                content: "";
+            }
+            &:first-child:not(:only-child),
+            &:last-child:not(:only-child) {
+                max-width: 48px;
+            }
+        }
+    }
+    .agent-metrics-definition {
+        cursor: help;
+    }
+    .agent-metrics-overall {
+        font-weight: 600;
+    }
+}
+
+.agent-metrics-trend-tooltip .ant-tooltip-inner {
+    max-width: 340px;
+    color: #30343B;
+    strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+    span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 6px;
+        border-radius: 50%;
+    }
+}
