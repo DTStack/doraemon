@@ -23,7 +23,7 @@
         "lint": "npm run prettier && npm run eslint && npm run stylelint",
         "lint:fix": "npm run prettier:fix && npm run eslint:fix && npm run stylelint:fix",
         "check-types": "tsc --skipLibCheck",
-        "release": "./scripts/release.sh",
+        "release": "node ./scripts/release.js",
         "ii": "npm install --registry https://registry.npm.taobao.org",
         "log": "conventional-changelog --config ./node_modules/vue-cli-plugin-commitlint/lib/log -i CHANGELOG.md -s -r 0",
         "cz": "npm run log && git add . && git cz"
@@ -126,6 +126,7 @@
         "eslint-plugin-react": "^7.1.0",
         "file-loader": "^3.0.1",
         "husky": "^3.1.0",
+        "inquirer": "~8.2.4",
         "ip": "^1.1.5",
         "ko-lint-config": "^2.2.21",
         "less": "3.9.0",
