@@ -3,6 +3,11 @@
     background: #FFF !important;
     color: #3D446E;
     box-shadow: 0 4px 4px 0 rgba(61, 68, 110, 0.04);
+    .system-version {
+        margin-left: 8px;
+        color: #65719B;
+        font-size: 12px;
+    }
     .menu_content {
         flex: 1;
         display: flex;

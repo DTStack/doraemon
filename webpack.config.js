@@ -1,5 +1,6 @@
 'use strict';
 const path = require('path');
+const { version } = require('./package.json');
 const theme = require('./theme');
 const resolve = (filepath) => path.resolve(__dirname, filepath);
 module.exports = {
@@ -40,6 +41,9 @@ module.exports = {
         '@env': resolve('./env.json'),
     },
     plugins: {
+        define: {
+            DORAEMON_VERSION: JSON.stringify(version),
+        },
         imagemini: false,
     },
     done() {

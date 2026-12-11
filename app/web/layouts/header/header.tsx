@@ -62,6 +62,7 @@ const HeaderComponent = (props: any) => {
                 <Link to="/page/toolbox">
                     <img className="logo_img" src={logo} />
                     <span className="system-title">Doraemon</span>
+                    <span className="system-version">v{DORAEMON_VERSION}</span>
                 </Link>
             </div>
             <div className="menu_content">
