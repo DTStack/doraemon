@@ -51,11 +51,12 @@ test('ZIP import keeps individual skill versions and supports a batch override',
     const zip = new AdmZip();
     zip.addFile('alpha/SKILL.md', Buffer.from('---\nname: alpha\nversion: 2.0.0\n---\n'));
     zip.addFile('alpha/metadata.json', Buffer.from('{"version":"1.1.0"}'));
+    zip.addFile('alpha/.dt-skillignore', Buffer.from('metadata.json\n'));
     zip.addFile(
         'beta/SKILL.md',
         Buffer.from('---\nname: beta\nmetadata: { version: 3.0.0 }\n---\n')
     );
-    zip.addFile('gamma/SKILL.md', Buffer.from('---\nname: gamma\n---\n'));
+    zip.addFile('gamma/SKILL.md', Buffer.from('---\nname: gamma\ndescription: 分类: 示例\n---\n'));
     zip.addFile('gamma/examples/metadata.json', Buffer.from('{"version":"9.9.9"}'));
     zip.writeZip(filepath);
 
@@ -104,7 +105,7 @@ test('Git import uses version declarations from each checkout and keeps a valid 
     });
     assert.equal(skill.version, '2.0.0');
 
-    skillMd = '---\nname: git-skill\n---\nUpdated content';
+    skillMd = '---\nname: git-skill\ndescription: 分类: 示例\n---\nUpdated content';
     await service.importSkill({ source });
     assert.equal(skill.version, '2.0.0');
     assert.equal(skill.skill_md, skillMd);

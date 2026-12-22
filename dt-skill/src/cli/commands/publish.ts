@@ -1,5 +1,5 @@
 import AdmZip from 'adm-zip';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { lstat, readdir, readFile, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import semver from 'semver';
 
@@ -66,16 +66,22 @@ export type PublishOptions = {
     yes?: boolean;
 };
 
+function isValidPublishVersion(version: unknown): version is string {
+    return (
+        typeof version === 'string' &&
+        /^\d/.test(version) &&
+        version.length <= 128 &&
+        !!semver.valid(version)
+    );
+}
+
 export async function cmdPublish(
     opts: GlobalOpts,
     folderArg: string | string[],
     options: PublishOptions
 ) {
     const version = options.version?.trim();
-    if (
-        version !== undefined &&
-        (!/^\d/.test(version) || version.length > 128 || !semver.valid(version))
-    ) {
+    if (version !== undefined && !isValidPublishVersion(version)) {
         fail('--version must be valid semver (up to 128 characters)');
     }
     options = { ...options, version };
@@ -302,6 +308,11 @@ async function publishSingleSkill(
 
         // Explicit paths: multipart filename often strips directories (agents/foo → foo).
         const filePaths = filesOnDisk.map((file) => file.relPath);
+        const version =
+            options.version ??
+            (filePaths.includes('metadata.json')
+                ? undefined
+                : await readExcludedMetadataVersion(folder));
 
         const form = new FormData();
         form.set(
@@ -311,9 +322,7 @@ async function publishSingleSkill(
                 displayName,
                 ...(ownerHandle ? { ownerHandle } : {}),
                 ...(options.migrateOwner ? { migrateOwner: true } : {}),
-                ...(options.version !== undefined
-                    ? { version: options.version, versionExplicit: true }
-                    : {}),
+                ...(version !== undefined ? { version, versionExplicit: true } : {}),
                 changelog,
                 ...(clawScanNote ? { clawScanNote } : {}),
                 acceptLicenseTerms: true,
@@ -369,6 +378,31 @@ async function publishSingleSkill(
         spinner.fail(formatError(error));
         throw error;
     }
+}
+
+// 根元数据被忽略时只读取版本值，文件及其他字段仍不随单目录上传
+async function readExcludedMetadataVersion(folder: string) {
+    const metadataPath = join(folder, 'metadata.json');
+    const entry = await lstat(metadataPath).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+    });
+    if (!entry?.isFile()) return undefined;
+
+    const content = await readFile(metadataPath, 'utf8');
+    let metadata: { version?: unknown } | null;
+    try {
+        metadata = JSON.parse(content.replace(/^\uFEFF/, ''));
+    } catch {
+        fail('metadata.json 不是有效的 JSON');
+    }
+    if (!Object.prototype.hasOwnProperty.call(metadata ?? {}, 'version')) return undefined;
+    const version =
+        typeof metadata?.version === 'string' ? metadata.version.trim() : metadata?.version;
+    if (!isValidPublishVersion(version)) {
+        fail('metadata.json 的 version 必须是有效的 SemVer 格式（最多 128 个字符）');
+    }
+    return version;
 }
 
 async function ensureRootManifestFile(

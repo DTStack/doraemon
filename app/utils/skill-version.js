@@ -1,4 +1,4 @@
-const yaml = require('js-yaml');
+const yaml = require('yaml');
 const semver = require('semver');
 
 const DEFAULT_VERSION = '0.0.0';
@@ -38,12 +38,17 @@ function readSkillVersion({ explicitVersion, metadataJson, skillMd }) {
 
     const frontmatter = skillMd.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*\r?$/m);
     if (!frontmatter || frontmatter.index !== 0) return undefined;
-    let fields;
-    try {
-        fields = yaml.load(frontmatter[1], { schema: yaml.CORE_SCHEMA });
-    } catch {
-        throw new Error('SKILL.md 文件头不是有效的 YAML');
+    const document = yaml.parseDocument(frontmatter[1]);
+    if (document.errors.length > 0) {
+        // 旧技能文件头中的其他字段可能不符合 YAML 语法，未声明版本时继续使用原有回退
+        if (document.has('version') || document.hasIn(['metadata', 'version'])) {
+            throw new Error(
+                'SKILL.md 文件头的 version 或 metadata.version 无法读取，请检查 YAML 格式'
+            );
+        }
+        return undefined;
     }
+    const fields = document.toJSON();
     if (Object.prototype.hasOwnProperty.call(fields ?? {}, 'version')) {
         return requireVersion(fields.version, 'SKILL.md 文件头的 version');
     }

@@ -610,6 +610,12 @@ test('skill version resolves explicit, root metadata, top-level and nested decla
         readSkillVersion({ skillMd: '---\r\nmetadata:\r\n  version: 3.0.0\r\n---\r\n' }),
         '3.0.0'
     );
+    assert.equal(
+        readSkillVersion({
+            skillMd: '---\ninfo: &info { version: 3.1.0 }\nmetadata: *info\n---\n',
+        }),
+        '3.1.0'
+    );
     assert.equal(readSkillVersion({ skillMd: '# No version\nversion: 2.0.0' }), undefined);
     assert.throws(
         () => readSkillVersion({ metadataJson: '{"version":null}', skillMd }),
@@ -618,6 +624,23 @@ test('skill version resolves explicit, root metadata, top-level and nested decla
     assert.throws(
         () => readSkillVersion({ skillMd: '---\nversion: ""\nmetadata: { version: 3.0.0 }\n---' }),
         /文件头的 version/
+    );
+});
+
+test('legacy frontmatter remains compatible without a version declaration', () => {
+    assert.equal(
+        readSkillVersion({ skillMd: '---\nname: legacy\ndescription: 分类: 示例\n---\n' }),
+        undefined
+    );
+    assert.equal(
+        readSkillVersion({
+            skillMd: '---\ndescription: 分类: 示例\nexamples:\n  version: 9.9.9\n---\n',
+        }),
+        undefined
+    );
+    assert.throws(
+        () => readSkillVersion({ skillMd: '---\nname: legacy\nmetadata: { version: [\n---\n' }),
+        /metadata.version.*YAML/
     );
 });
 
@@ -740,7 +763,7 @@ test('publishSkill accepts missing version (defaults to 0.0.0)', async () => {
 
     const result = await service.publishSkill(
         { slug: 'hash-skill', displayName: 'Hash Skill', category: '工程效率' },
-        [{ filepath: 'SKILL.md', content: '# hash skill\n' }]
+        [{ filepath: 'SKILL.md', content: '---\nname: hash-skill\ndescription: 分类: 示例\n---\n' }]
     );
 
     assert.equal(result.ok, true);

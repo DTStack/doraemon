@@ -389,7 +389,7 @@ class SkillsRegistryService extends Service {
     resolvePublishVersion(payload, processedFiles, skillMdFile) {
         const version =
             typeof payload.version === 'string' ? payload.version.trim() : payload.version;
-        // 旧 CLI 总是发送 0.0.0，新 CLI 通过 versionExplicit 标明显式传值
+        // 旧 CLI 总是发送 0.0.0，新 CLI 用 versionExplicit 区分实际声明与占位值
         const explicitVersion =
             version === DEFAULT_VERSION && payload.versionExplicit !== true ? undefined : version;
         const metadataFile = processedFiles.find((file) => file.relPath === 'metadata.json');

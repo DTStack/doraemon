@@ -73,7 +73,8 @@ valid registry version. Re-publishing an individual skill with only a version
 change keeps its stored files.
 
 Each skill in a batch resolves its own version. An explicit `--version` applies
-to every skill in that upload.
+to every skill in that upload. A root `metadata.json` excluded by ignore rules
+still supplies its version for a single-skill upload.
 
 `upload`/`publish` and `update` accept multiple positional arguments. Each
 argument may be a skill slug, a skill folder path, or (for upload) a directory

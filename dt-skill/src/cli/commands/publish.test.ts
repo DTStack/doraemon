@@ -55,6 +55,77 @@ afterEach(() => {
 });
 
 describe('cmdPublish', () => {
+    it.each([
+        { ignoreFile: '.gitignore', declaredVersion: '1.1.0' },
+        { ignoreFile: '.dt-skillignore', declaredVersion: '0.0.0' },
+    ])(
+        'uses the version from metadata.json excluded by $ignoreFile',
+        async ({ ignoreFile, declaredVersion }) => {
+            const workdir = await makeTmpWorkdir();
+            try {
+                const folder = join(workdir, 'versioned-skill');
+                await mkdir(folder);
+                await writeFile(join(folder, 'SKILL.md'), '---\nversion: 2.0.0\n---\n');
+                await writeFile(join(folder, ignoreFile), 'metadata.json\n');
+                await writeFile(
+                    join(folder, 'metadata.json'),
+                    JSON.stringify({ version: declaredVersion, comment: 'local-only fixture' })
+                );
+                httpMocks.apiRequest.mockRejectedValueOnce(new Error('not found'));
+                httpMocks.apiRequestForm.mockResolvedValueOnce({
+                    ok: true,
+                    skillId: '1',
+                    versionId: `v${declaredVersion}`,
+                });
+
+                await cmdPublish(makeOpts(workdir), folder, { category: '通用' });
+
+                const { form } = httpMocks.apiRequestForm.mock.calls[0][1] as { form: FormData };
+                expect(JSON.parse(String(form.get('payload')))).toMatchObject({
+                    version: declaredVersion,
+                    versionExplicit: true,
+                    filePaths: ['SKILL.md'],
+                });
+                expect(String(form.get('payload'))).not.toContain('local-only fixture');
+                expect(form.getAll('files')).toHaveLength(1);
+            } finally {
+                await rm(workdir, { recursive: true, force: true });
+            }
+        }
+    );
+
+    it('rejects an invalid ignored metadata version unless --version overrides it', async () => {
+        const workdir = await makeTmpWorkdir();
+        try {
+            const folder = join(workdir, 'versioned-skill');
+            await mkdir(folder);
+            await writeFile(join(folder, 'SKILL.md'), '---\nversion: 2.0.0\n---\n');
+            await writeFile(join(folder, '.gitignore'), 'metadata.json\n');
+            await writeFile(join(folder, 'metadata.json'), '{"version":"invalid"}');
+            httpMocks.apiRequest.mockRejectedValueOnce(new Error('not found'));
+
+            await expect(
+                cmdPublish(makeOpts(workdir), folder, { category: '通用' })
+            ).rejects.toThrow(/metadata\.json.*SemVer/);
+            expect(httpMocks.apiRequestForm).not.toHaveBeenCalled();
+
+            httpMocks.apiRequest.mockRejectedValueOnce(new Error('not found'));
+            httpMocks.apiRequestForm.mockResolvedValueOnce({
+                ok: true,
+                skillId: '1',
+                versionId: 'v3.0.0',
+            });
+            await cmdPublish(makeOpts(workdir), folder, { category: '通用', version: '3.0.0' });
+            const { form } = httpMocks.apiRequestForm.mock.calls[0][1] as { form: FormData };
+            expect(JSON.parse(String(form.get('payload')))).toMatchObject({
+                version: '3.0.0',
+                filePaths: ['SKILL.md'],
+            });
+        } finally {
+            await rm(workdir, { recursive: true, force: true });
+        }
+    });
+
     it('marks explicit 0.0.0 and reports the registry version-only update', async () => {
         const workdir = await makeTmpWorkdir();
         try {
