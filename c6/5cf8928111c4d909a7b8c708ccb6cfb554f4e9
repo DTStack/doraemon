@@ -1,0 +1,50 @@
+dt-skill/src/cli/commands/publish.ts
+  s_d502ef7da6ab92::t_ace025cb56ee1a 74,79-82,151,314-316,347,351-352,448,507,515
+  s_d502ef7da6ab92::t_3ab36408e27d10 75-78,348-350,530-532
+dt-skill/src/schema/schemas.ts
+  s_d502ef7da6ab92::t_ace025cb56ee1a 448
+package.json
+  s_d502ef7da6ab92::t_5804d3b651c382 64,89
+dt-skill/src/cli.ts
+  s_d502ef7da6ab92::t_3ab36408e27d10 395-398
+  s_d502ef7da6ab92::t_ace025cb56ee1a 325
+test/skills-registry-contract.test.js
+  s_d502ef7da6ab92::t_c938a6b18a1219 6,590-594,597-613
+  s_d502ef7da6ab92::t_3ab36408e27d10 614-621
+  s_d502ef7da6ab92::t_61566bf11009ad 751-809
+test/skills-import-package-name.test.js
+  s_d502ef7da6ab92::t_be5165fd69d676 3-6,10-53,58-63,69-101,105-112,117-118
+  s_d502ef7da6ab92::t_3ab36408e27d10 54-57,64-68,102-104,113-116
+  s_d502ef7da6ab92::t_99db2d4dc6a340 119
+app/utils/skill-version.js
+  s_d502ef7da6ab92::t_5804d3b651c382 1-6,13-61
+  s_d502ef7da6ab92::t_3ab36408e27d10 7-12
+dt-skill/README.md
+  s_d502ef7da6ab92::t_0411a8e4196f92 72-73
+  s_d502ef7da6ab92::t_ace025cb56ee1a 68-71,74-77
+app/service/skills.js
+  s_d502ef7da6ab92::t_c13493aa659a4f 17,1548-1561,1696-1698,1821,1874,2270,2295,2345
+dt-skill/src/cli/commands/publish.test.ts
+  s_d502ef7da6ab92::t_eefb28f3247ecb 58-90,828,830-836
+  s_d502ef7da6ab92::t_90edac0cf813a7 286-287
+app/service/skillsRegistry.js
+  s_d502ef7da6ab92::t_d465d07bb3fb0f 7-11,389-403,493-495,512-515,538,540-541,591,608,615,620-621,634,705
+yarn.lock
+  s_d502ef7da6ab92::t_d41efbb063892b 11699-11705
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c65cf8928111c4d909a7b8c708ccb6cfb554f4e9",
+  "prompts": {},
+  "sessions": {
+    "s_d502ef7da6ab92": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29bc2-0f47-7833-a2e4-cefd40f24c50",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}

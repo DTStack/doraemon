@@ -1,0 +1,26 @@
+test/skills-import-package-name.test.js
+  s_d502ef7da6ab92::t_24dcdf9f91eb7d 57,95
+test/skills-registry-contract.test.js
+  s_d502ef7da6ab92::t_5a18716b53808f 639-642
+  s_d502ef7da6ab92::t_abfc6ddea56415 637-638
+  s_d502ef7da6ab92::t_24dcdf9f91eb7d 630-636,643-647
+app/utils/skill-version.js
+  s_d502ef7da6ab92::t_1608000d7497c3 51,54
+  s_d502ef7da6ab92::t_abfc6ddea56415 2,24-28,48-50,52-53,55-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6f9d4f3ba6d446841335164fbc52179ed8b7df19",
+  "prompts": {},
+  "sessions": {
+    "s_d502ef7da6ab92": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29bc2-0f47-7833-a2e4-cefd40f24c50",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}

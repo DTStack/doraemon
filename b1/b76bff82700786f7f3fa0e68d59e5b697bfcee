@@ -1,0 +1,40 @@
+dt-skill/README.md
+  s_d502ef7da6ab92::t_ae3a98084a7f41 76-77
+app/utils/skill-version.js
+  s_d502ef7da6ab92::t_4ad00820b47c77 45-47
+  s_d502ef7da6ab92::t_fbc9060f5fd3bb 43-44,48-49,51
+  s_d502ef7da6ab92::t_56dfe6bf6f12a7 1,41-42
+package.json
+  s_d502ef7da6ab92::t_56dfe6bf6f12a7 99-100
+test/skills-registry-contract.test.js
+  s_d502ef7da6ab92::t_7adb04c66065f8 630-646,766
+  s_d502ef7da6ab92::t_1dad368830ac68 613,617-618
+  s_d502ef7da6ab92::t_4ad00820b47c77 614-616
+test/skills-import-package-name.test.js
+  s_d502ef7da6ab92::t_7adb04c66065f8 54,59,108
+app/service/skillsRegistry.js
+  s_d502ef7da6ab92::t_56dfe6bf6f12a7 392
+dt-skill/src/cli/commands/publish.ts
+  s_d502ef7da6ab92::t_4ad00820b47c77 313-315,400-401
+  s_d502ef7da6ab92::t_ae3a98084a7f41 2,69-77,84,311-312,325,383-399,402-406
+  s_d502ef7da6ab92::t_9afda30f979093 407
+dt-skill/src/cli/commands/publish.test.ts
+  s_d502ef7da6ab92::t_f6205e4cb62f17 58-60,80,82,94,96-128
+  s_d502ef7da6ab92::t_4ad00820b47c77 61-79,81,83-93,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b1b76bff82700786f7f3fa0e68d59e5b697bfcee",
+  "prompts": {},
+  "sessions": {
+    "s_d502ef7da6ab92": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29bc2-0f47-7833-a2e4-cefd40f24c50",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+app/service/agents.js
+  s_0b79366d445ccd::t_af2d1504f9bb86 18,988-989
+  s_0b79366d445ccd::t_448e299e259a70 992
+test/agent-market-service.test.js
+  s_0b79366d445ccd::t_33b7eb2333dd85 454-465
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b7f47b7633d143f3a9571aae3bc1d4f148a0aaf0",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0b79366d445ccd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ebb-9c16-7743-96e4-782196d9cae8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}

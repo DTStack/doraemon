@@ -1,0 +1,30 @@
+app/web/layouts/header/header.tsx
+  s_6572a79c7c1ec3::t_7b528d50901ff2 65
+webpack.config.js
+  s_6572a79c7c1ec3::t_7b528d50901ff2 3,44-46
+"app/web/ typings/global.d.ts"
+  s_6572a79c7c1ec3::t_7b528d50901ff2 4
+app/web/layouts/header/style.scss
+  s_6572a79c7c1ec3::t_7b528d50901ff2 6-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc7c3906bf933e29d6d7f43da40e9c007a68f993",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_6572a79c7c1ec3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26510-bb08-7660-8908-be756ad38532",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}

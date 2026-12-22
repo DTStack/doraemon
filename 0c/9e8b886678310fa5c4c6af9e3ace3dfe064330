@@ -1,0 +1,25 @@
+app/web/pages/proxyServer/index.tsx
+  s_0b79366d445ccd::t_9956998f16a978 514-523
+  s_0b79366d445ccd::t_68dadb2074991a 513
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0c9e8b886678310fa5c4c6af9e3ace3dfe064330",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0b79366d445ccd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ebb-9c16-7743-96e4-782196d9cae8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
