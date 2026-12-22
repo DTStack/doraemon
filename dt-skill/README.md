@@ -65,6 +65,16 @@ global dirs rather than the shared `.agents/skills`.
 
 ## Batch upload & update
 
+When publishing a skill, the registry uses the first declared version in this
+order: `--version`, root `metadata.json` (`version`), then `SKILL.md` frontmatter
+(`version` followed by `metadata.version`). Versions must be valid SemVer. Without
+a declaration, a new skill defaults to `0.0.0` and an existing skill keeps its
+valid registry version. Re-publishing an individual skill with only a version
+change keeps its stored files.
+
+Each skill in a batch resolves its own version. An explicit `--version` applies
+to every skill in that upload.
+
 `upload`/`publish` and `update` accept multiple positional arguments. Each
 argument may be a skill slug, a skill folder path, or (for upload) a directory
 whose first-level subfolders are each uploaded as a skill. Slugs are deduplicated.

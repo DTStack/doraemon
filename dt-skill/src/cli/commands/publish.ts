@@ -30,9 +30,6 @@ import {
 /** Re-export shared market category list (contracts/skill-categories). */
 export { SKILL_CATEGORY_OPTIONS };
 
-/** Internal compatibility version when author omits --version (hash is the change signal). */
-const DEFAULT_PUBLISH_VERSION = '0.0.0';
-
 /**
  * Resolve contributor from cwd git user.name (Decision: local publish only).
  * Logs when set; silent when unset; fails when name exceeds server length limit.
@@ -74,6 +71,15 @@ export async function cmdPublish(
     folderArg: string | string[],
     options: PublishOptions
 ) {
+    const version = options.version?.trim();
+    if (
+        version !== undefined &&
+        (!/^\d/.test(version) || version.length > 128 || !semver.valid(version))
+    ) {
+        fail('--version must be valid semver (up to 128 characters)');
+    }
+    options = { ...options, version };
+
     const folders = (Array.isArray(folderArg) ? folderArg : [folderArg]).filter(Boolean);
     if (folders.length === 0) fail('Path required');
 
@@ -142,10 +148,7 @@ async function cmdPublishMany(opts: GlobalOpts, folderArgs: string[], options: P
         fail('No skills found in the given paths');
     }
 
-    // Validate shared options once before looping, so a bad --category or
-    // --version fails fast instead of repeating the same error per skill.
-    const version = options.version?.trim() || DEFAULT_PUBLISH_VERSION;
-    if (!semver.valid(version)) fail('--version must be valid semver when provided');
+    // 批量发布前校验共用分类，避免逐个报相同错误
     const category = options.category?.trim() || '';
     if (category && !SKILL_CATEGORY_SET.has(category)) {
         fail(`--category must be one of: ${SKILL_CATEGORY_OPTIONS.join(', ')}`);
@@ -196,9 +199,6 @@ async function publishSingleSkill(
     // Display name follows folder name as-is (no Title Case / 大驼峰转换).
     const displayName = options.name?.trim() || basename(folder);
     const ownerHandle = options.owner?.trim().replace(/^@+/, '');
-    // Version is optional for authors; default is a compatibility placeholder. Change detection uses content hash.
-    const version = options.version?.trim() || DEFAULT_PUBLISH_VERSION;
-    if (!semver.valid(version)) fail('--version must be valid semver when provided');
     const changelog = options.changelog ?? '';
     let clawScanNote: string | undefined;
     try {
@@ -311,7 +311,9 @@ async function publishSingleSkill(
                 displayName,
                 ...(ownerHandle ? { ownerHandle } : {}),
                 ...(options.migrateOwner ? { migrateOwner: true } : {}),
-                version,
+                ...(options.version !== undefined
+                    ? { version: options.version, versionExplicit: true }
+                    : {}),
                 changelog,
                 ...(clawScanNote ? { clawScanNote } : {}),
                 acceptLicenseTerms: true,
@@ -342,6 +344,12 @@ async function publishSingleSkill(
             ApiV1PublishResponseSchema
         );
 
+        if (result.versionChanged) {
+            spinner.succeed(
+                `OK. Updated version of ${slug} to ${result.versionId} (files unchanged)`
+            );
+            return 'published';
+        }
         if (result.unchanged) {
             spinner.succeed(
                 `OK. Already up to date ${slug}${
@@ -437,6 +445,7 @@ export async function cmdPublishBatch(
         category?: string;
         tags?: string;
         name?: string;
+        version?: string;
     }
 ) {
     const registry = await getRegistry(opts, { cache: true });
@@ -495,6 +504,7 @@ export async function cmdPublishBatch(
         if (packageBaseName) form.set('packageName', packageBaseName);
         if (options.category) form.set('category', options.category);
         if (options.tags) form.set('tags', options.tags);
+        if (options.version !== undefined) form.set('version', options.version);
         if (contributor) form.set('contributor', contributor);
 
         const result = await apiRequestForm<{
@@ -502,7 +512,7 @@ export async function cmdPublishBatch(
             data: {
                 importedCount: number;
                 refreshedCount: number;
-                importedSkills: Array<{ slug: string; name: string }>;
+                importedSkills: Array<{ slug: string; name: string; version?: string }>;
             };
         }>(registry, {
             method: 'POST',
@@ -517,7 +527,9 @@ export async function cmdPublishBatch(
         );
 
         for (const skill of data.importedSkills) {
-            console.log(`  - ${skill.name} (${skill.slug})`);
+            console.log(
+                `  - ${skill.name} (${skill.slug})${skill.version ? ` v${skill.version}` : ''}`
+            );
         }
     } catch (error) {
         spinner.fail(formatError(error));

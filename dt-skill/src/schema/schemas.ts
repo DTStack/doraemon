@@ -445,6 +445,7 @@ export const ApiV1PublishResponseSchema = type({
     versionId: 'string',
     fingerprint: 'string?',
     unchanged: 'boolean?',
+    versionChanged: 'boolean?',
 });
 
 export const ApiV1DeleteResponseSchema = type({

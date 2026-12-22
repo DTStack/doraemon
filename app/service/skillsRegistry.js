@@ -4,6 +4,11 @@ const fs = require('fs');
 const ignore = require('ignore');
 const path = require('path');
 const skillUtils = require('../utils/skill-utils');
+const {
+    DEFAULT_VERSION,
+    readSkillVersion,
+    resolveStoredVersion,
+} = require('../utils/skill-version');
 const { coerceCount, sumCounts } = require('../utils/skill-stats');
 const skillFingerprint = require('../../contracts/skill-fingerprint');
 const {
@@ -11,10 +16,7 @@ const {
     isValidSkillCategory,
 } = require('../../contracts/skill-categories');
 
-const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[\w.-]+)?(?:\+[\w.-]+)?$/;
 const SKILL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** Compatibility placeholder when client omits version; content hash is the change signal. */
-const DEFAULT_PUBLISH_VERSION = '0.0.0';
 /** Matches skills_items.contributor VARCHAR(50) and marketplace UI max length. */
 const MAX_CONTRIBUTOR_LENGTH = 50;
 
@@ -384,19 +386,22 @@ class SkillsRegistryService extends Service {
         };
     }
 
-    // Validate SemVer format
-    validateSemVer(version) {
-        return SEMVER_PATTERN.test(String(version || '').trim());
-    }
-
-    // Compatibility placeholder when client omits version (hash is the real change signal).
-    resolvePublishVersion(version) {
-        const raw = String(version || '').trim();
-        if (!raw) return DEFAULT_PUBLISH_VERSION;
-        if (!this.validateSemVer(raw)) {
-            this.ctx.throw(400, 'version 必须是有效的 SemVer 格式');
+    resolvePublishVersion(payload, processedFiles, skillMdFile) {
+        const version =
+            typeof payload.version === 'string' ? payload.version.trim() : payload.version;
+        // 旧 CLI 总是发送 0.0.0，新 CLI 通过 versionExplicit 标明显式传值
+        const explicitVersion =
+            version === DEFAULT_VERSION && payload.versionExplicit !== true ? undefined : version;
+        const metadataFile = processedFiles.find((file) => file.relPath === 'metadata.json');
+        try {
+            return readSkillVersion({
+                explicitVersion,
+                metadataJson: metadataFile?.content,
+                skillMd: skillMdFile.content,
+            });
+        } catch (error) {
+            this.ctx.throw(400, error.message);
         }
-        return raw;
     }
 
     resolvePublishCategory(category) {
@@ -485,10 +490,9 @@ class SkillsRegistryService extends Service {
             });
         }
 
-        const skillMdFile = processedFiles.find((f) => {
-            const p = String(f.relPath || f.filename || '').toLowerCase();
-            return p === 'skill.md' || p.endsWith('/skill.md');
-        });
+        const skillMdFile =
+            processedFiles.find((f) => f.relPath.toLowerCase() === 'skill.md') ||
+            processedFiles.find((f) => f.relPath.toLowerCase().endsWith('/skill.md'));
         if (!skillMdFile) {
             const uploadedNames = processedFiles.map((f) => f.relPath || f.filename).join(', ');
             this.ctx.throw(400, `上传内容必须包含 SKILL.md。已上传: ${uploadedNames}`);
@@ -505,6 +509,10 @@ class SkillsRegistryService extends Service {
         if (!existingFingerprint || existingFingerprint !== incomingFingerprint) return null;
         // Content unchanged: optional metadata only (no file rewrite).
         const patch = {};
+        const versionChanged = version !== skill.version;
+        if (versionChanged) {
+            patch.version = version;
+        }
         if (meta.hasContributor) {
             patch.contributor = meta.contributor || null;
         }
@@ -527,9 +535,10 @@ class SkillsRegistryService extends Service {
         return {
             ok: true,
             skillId: String(skill.id),
-            versionId: `v${skill.version || version}`,
+            versionId: `v${version}`,
             fingerprint: existingFingerprint,
-            unchanged: true,
+            unchanged: !versionChanged,
+            ...(versionChanged ? { versionChanged: true } : {}),
         };
     }
 
@@ -565,7 +574,6 @@ class SkillsRegistryService extends Service {
     async publishSkill(payload, files) {
         const { SkillsItem, SkillsSource } = this.app.model;
         const { slug, displayName, tags } = payload;
-        const version = this.resolvePublishVersion(payload.version);
         const category = this.resolvePublishCategory(payload.category);
         const hasContributor = Object.prototype.hasOwnProperty.call(payload, 'contributor');
         const contributor = hasContributor ? this.validateContributor(payload.contributor) : '';
@@ -580,6 +588,7 @@ class SkillsRegistryService extends Service {
         const { processedFiles, skillMdFile } = this.normalizePublishFiles(files, {
             filePaths: payload.filePaths,
         });
+        const declaredVersion = this.resolvePublishVersion(payload, processedFiles, skillMdFile);
         const fromSkillMd = skillUtils.extractSkillMdDescription(skillMdFile.content || '');
         const incomingFingerprint = this.computeIncomingFingerprint(processedFiles);
 
@@ -596,18 +605,20 @@ class SkillsRegistryService extends Service {
 
             // Exact slug first; if missing, resolve installKey / alias so overwrite
             // does not create a second skill with a different primary slug.
-            let skill = await SkillsItem.findOne({ where: { slug }, transaction: t });
+            let skill = await SkillsItem.findOne({ where: { slug }, transaction: t, lock: true });
             if (!skill) {
                 const aliased = await this._resolveSlug(slug);
                 if (aliased && aliased.slug && aliased.slug !== slug) {
                     skill = await SkillsItem.findOne({
                         where: { slug: aliased.slug },
                         transaction: t,
+                        lock: true,
                     });
                 }
             }
 
-            const noop = await this.tryPublishUnchanged(
+            const version = resolveStoredVersion(declaredVersion, skill?.version);
+            const metadataOnly = await this.tryPublishUnchanged(
                 skill,
                 incomingFingerprint,
                 version,
@@ -620,7 +631,7 @@ class SkillsRegistryService extends Service {
                 },
                 t
             );
-            if (noop) return noop;
+            if (metadataOnly) return metadataOnly;
 
             if (skill) {
                 const updatePayload = {
@@ -691,6 +702,7 @@ class SkillsRegistryService extends Service {
         };
         if (transaction) {
             query.transaction = transaction;
+            query.lock = true;
         }
         const files = await SkillsFile.findAll(query);
         const fingerprintIgnore = this.createFingerprintIgnore(files);
