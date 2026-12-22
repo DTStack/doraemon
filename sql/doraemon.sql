@@ -40,7 +40,6 @@ CREATE TABLE `app_centers` (
 
 INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('Remote Hosts', NULL, 0, NULL, '袋鼠云内部团队host集中管理系统', '/page/switch-hosts-list', NOW(), NOW(), 1, 0);
 INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('文章订阅', NULL, 0, NULL, '定时推送技术网站排行榜到钉钉群，每天都能学到新知识', '/page/article-subscription-list', NOW(), NOW(), 1, 0);
-INSERT INTO app_centers (appName, appTags, appType, logoUrl, appDesc, appUrl, created_at, updated_at, status, clickCount) VALUES ('禅道工作日历', NULL, 0, NULL, '按禅道账号查看任务日期、工作日覆盖和重叠情况', '/page/zentao-calendar', NOW(), NOW(), 1, 0);
 
 -- ----------------------------
 -- Table structure for article_subscription
