@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.1.2](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v2.1.1...v2.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **skills:** keep legacy version parsing compatible ([b1b76bf](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/b1b76bff82700786f7f3fa0e68d59e5b697bfcee))
+* **skills:** preserve declared versions on publish ([c65cf89](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/c65cf8928111c4d909a7b8c708ccb6cfb554f4e9))
+* **skills:** read valid versions from legacy frontmatter ([6f9d4f3](https://github.com/easy-team/egg-react-webpack-boilerplate/commit/6f9d4f3ba6d446841335164fbc52179ed8b7df19))
+
 ### [2.1.1](https://github.com/easy-team/egg-react-webpack-boilerplate/compare/v2.1.0...v2.1.1) (2026-12-11)
 
 

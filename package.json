@@ -1,6 +1,6 @@
 {
     "name": "dt-doraemon",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "description": "treasure box for programmer",
     "scripts": {
         "helpDoc": "docsify serve ./docs/docsify",
