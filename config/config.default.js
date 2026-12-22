@@ -65,7 +65,8 @@ module.exports = (app) => {
     };
 
     exports.multipart = {
-        // 文件上传
+        // 代理需要透传原始请求流，避免提前解析并消费上传内容
+        ignore: [/^\/proxy\//],
         fileSize: '200mb',
         mode: 'file', // 使用文件模式，直接保存到临时文件
         tmpdir: path.join(app.baseDir, 'cache/uploads'), // 临时文件目录
