@@ -1,5 +1,5 @@
 import AdmZip from 'adm-zip';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { lstat, readdir, readFile, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import semver from 'semver';
 
@@ -29,9 +29,6 @@ import {
 
 /** Re-export shared market category list (contracts/skill-categories). */
 export { SKILL_CATEGORY_OPTIONS };
-
-/** Internal compatibility version when author omits --version (hash is the change signal). */
-const DEFAULT_PUBLISH_VERSION = '0.0.0';
 
 /**
  * Resolve contributor from cwd git user.name (Decision: local publish only).
@@ -69,11 +66,26 @@ export type PublishOptions = {
     yes?: boolean;
 };
 
+function isValidPublishVersion(version: unknown): version is string {
+    return (
+        typeof version === 'string' &&
+        /^\d/.test(version) &&
+        version.length <= 128 &&
+        !!semver.valid(version)
+    );
+}
+
 export async function cmdPublish(
     opts: GlobalOpts,
     folderArg: string | string[],
     options: PublishOptions
 ) {
+    const version = options.version?.trim();
+    if (version !== undefined && !isValidPublishVersion(version)) {
+        fail('--version must be valid semver (up to 128 characters)');
+    }
+    options = { ...options, version };
+
     const folders = (Array.isArray(folderArg) ? folderArg : [folderArg]).filter(Boolean);
     if (folders.length === 0) fail('Path required');
 
@@ -142,10 +154,7 @@ async function cmdPublishMany(opts: GlobalOpts, folderArgs: string[], options: P
         fail('No skills found in the given paths');
     }
 
-    // Validate shared options once before looping, so a bad --category or
-    // --version fails fast instead of repeating the same error per skill.
-    const version = options.version?.trim() || DEFAULT_PUBLISH_VERSION;
-    if (!semver.valid(version)) fail('--version must be valid semver when provided');
+    // 批量发布前校验共用分类，避免逐个报相同错误
     const category = options.category?.trim() || '';
     if (category && !SKILL_CATEGORY_SET.has(category)) {
         fail(`--category must be one of: ${SKILL_CATEGORY_OPTIONS.join(', ')}`);
@@ -196,9 +205,6 @@ async function publishSingleSkill(
     // Display name follows folder name as-is (no Title Case / 大驼峰转换).
     const displayName = options.name?.trim() || basename(folder);
     const ownerHandle = options.owner?.trim().replace(/^@+/, '');
-    // Version is optional for authors; default is a compatibility placeholder. Change detection uses content hash.
-    const version = options.version?.trim() || DEFAULT_PUBLISH_VERSION;
-    if (!semver.valid(version)) fail('--version must be valid semver when provided');
     const changelog = options.changelog ?? '';
     let clawScanNote: string | undefined;
     try {
@@ -302,6 +308,11 @@ async function publishSingleSkill(
 
         // Explicit paths: multipart filename often strips directories (agents/foo → foo).
         const filePaths = filesOnDisk.map((file) => file.relPath);
+        const version =
+            options.version ??
+            (filePaths.includes('metadata.json')
+                ? undefined
+                : await readExcludedMetadataVersion(folder));
 
         const form = new FormData();
         form.set(
@@ -311,7 +322,7 @@ async function publishSingleSkill(
                 displayName,
                 ...(ownerHandle ? { ownerHandle } : {}),
                 ...(options.migrateOwner ? { migrateOwner: true } : {}),
-                version,
+                ...(version !== undefined ? { version, versionExplicit: true } : {}),
                 changelog,
                 ...(clawScanNote ? { clawScanNote } : {}),
                 acceptLicenseTerms: true,
@@ -342,6 +353,12 @@ async function publishSingleSkill(
             ApiV1PublishResponseSchema
         );
 
+        if (result.versionChanged) {
+            spinner.succeed(
+                `OK. Updated version of ${slug} to ${result.versionId} (files unchanged)`
+            );
+            return 'published';
+        }
         if (result.unchanged) {
             spinner.succeed(
                 `OK. Already up to date ${slug}${
@@ -361,6 +378,31 @@ async function publishSingleSkill(
         spinner.fail(formatError(error));
         throw error;
     }
+}
+
+// 根元数据被忽略时只读取版本值，文件及其他字段仍不随单目录上传
+async function readExcludedMetadataVersion(folder: string) {
+    const metadataPath = join(folder, 'metadata.json');
+    const entry = await lstat(metadataPath).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+    });
+    if (!entry?.isFile()) return undefined;
+
+    const content = await readFile(metadataPath, 'utf8');
+    let metadata: { version?: unknown } | null;
+    try {
+        metadata = JSON.parse(content.replace(/^\uFEFF/, ''));
+    } catch {
+        fail('metadata.json 不是有效的 JSON');
+    }
+    if (!Object.prototype.hasOwnProperty.call(metadata ?? {}, 'version')) return undefined;
+    const version =
+        typeof metadata?.version === 'string' ? metadata.version.trim() : metadata?.version;
+    if (!isValidPublishVersion(version)) {
+        fail('metadata.json 的 version 必须是有效的 SemVer 格式（最多 128 个字符）');
+    }
+    return version;
 }
 
 async function ensureRootManifestFile(
@@ -437,6 +479,7 @@ export async function cmdPublishBatch(
         category?: string;
         tags?: string;
         name?: string;
+        version?: string;
     }
 ) {
     const registry = await getRegistry(opts, { cache: true });
@@ -495,6 +538,7 @@ export async function cmdPublishBatch(
         if (packageBaseName) form.set('packageName', packageBaseName);
         if (options.category) form.set('category', options.category);
         if (options.tags) form.set('tags', options.tags);
+        if (options.version !== undefined) form.set('version', options.version);
         if (contributor) form.set('contributor', contributor);
 
         const result = await apiRequestForm<{
@@ -502,7 +546,7 @@ export async function cmdPublishBatch(
             data: {
                 importedCount: number;
                 refreshedCount: number;
-                importedSkills: Array<{ slug: string; name: string }>;
+                importedSkills: Array<{ slug: string; name: string; version?: string }>;
             };
         }>(registry, {
             method: 'POST',
@@ -517,7 +561,9 @@ export async function cmdPublishBatch(
         );
 
         for (const skill of data.importedSkills) {
-            console.log(`  - ${skill.name} (${skill.slug})`);
+            console.log(
+                `  - ${skill.name} (${skill.slug})${skill.version ? ` v${skill.version}` : ''}`
+            );
         }
     } catch (error) {
         spinner.fail(formatError(error));

@@ -14,6 +14,7 @@ const {
     extractSkillMdDescription,
     resolveMarketCardDescription,
 } = require('../utils/skill-utils');
+const { readSkillVersion, resolveStoredVersion } = require('../utils/skill-version');
 const {
     coerceCount,
     sumCounts,
@@ -1509,7 +1510,6 @@ class SkillsService extends Service {
             String(frontmatter.name || path.basename(skillDir)).trim() || path.basename(skillDir);
         // Same helper as registry publish / CLI default card summary.
         const description = extractSkillMdDescription(content);
-        const version = String(frontmatter.version || '').trim();
         const allowedTools = this.parseArrayLike(
             frontmatter['allowed-tools'] || frontmatter.allowedTools || frontmatter.allowed_tools
         );
@@ -1533,7 +1533,6 @@ class SkillsService extends Service {
             name,
             description,
             category,
-            version,
             tags,
             allowedTools,
             contributor,
@@ -1544,6 +1543,20 @@ class SkillsService extends Service {
             installCommand,
             files,
         };
+    }
+
+    // 从本次导入的文件清单读取根目录元数据，保持文件收集与版本解析使用同一份内容
+    readImportedSkillVersion(record, explicitVersion) {
+        const metadataFile = record.files.find((file) => file.filePath === 'metadata.json');
+        try {
+            return readSkillVersion({
+                explicitVersion,
+                metadataJson: metadataFile?.content,
+                skillMd: record.skillMd,
+            });
+        } catch (error) {
+            this.ctx.throw(400, `技能 ${record.name}：${error.message}`);
+        }
     }
 
     filterSkillByName(skills, skillName) {
@@ -1680,6 +1693,9 @@ class SkillsService extends Service {
             if (skillRecords.length === 0) {
                 this.ctx.throw(400, '未匹配到指定技能，请检查 skillName 是否正确');
             }
+            for (const record of skillRecords) {
+                record.version = this.readImportedSkillVersion(record);
+            }
 
             await this.assertSkillNamesUnique(
                 skillRecords.map((item) => item.name),
@@ -1802,6 +1818,7 @@ class SkillsService extends Service {
                 if (skillName) {
                     record.name = skillName;
                 }
+                record.version = this.readImportedSkillVersion(record, params.version);
                 return record;
             });
             skillRecords = this.applyContributorToSkillRecords(
@@ -1854,6 +1871,7 @@ class SkillsService extends Service {
                 importedSkills: importedSkills.map((item) => ({
                     slug: item.slug,
                     name: item.name,
+                    ...(item.version ? { version: item.version } : {}),
                     sourceRepo: item.sourceRepo,
                     sourcePath: item.sourcePath,
                 })),
@@ -2249,6 +2267,7 @@ class SkillsService extends Service {
                 const globalExisting = await SkillsItem.findOne({
                     where: { slug },
                     transaction,
+                    lock: true,
                 });
 
                 if (
@@ -2273,7 +2292,7 @@ class SkillsService extends Service {
                     name: record.name,
                     description,
                     category: record.category,
-                    version: record.version || '',
+                    version: resolveStoredVersion(record.version, targetRow?.version),
                     tags: JSON.stringify(record.tags || []),
                     allowed_tools: JSON.stringify(record.allowedTools || []),
                     contributor: record.contributor || null,
@@ -2323,6 +2342,7 @@ class SkillsService extends Service {
                 createdSkills.push({
                     slug,
                     name: record.name,
+                    version: payload.version,
                     sourceRepo: record.sourceRepo,
                     sourcePath: record.sourcePath,
                 });

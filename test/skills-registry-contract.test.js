@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const skillFingerprint = require('../contracts/skill-fingerprint');
 const goldenVectors = require('../contracts/skill-fingerprint/golden-vectors.v1.json');
+const { isValidVersion, readSkillVersion } = require('../app/utils/skill-version');
 
 // Mock app and ctx helpers
 function createMockApp(models = {}) {
@@ -586,20 +587,79 @@ test('buildSkillZip packages skill package nested structure when is_package is 1
 // Phase 5: US3 Publish Tests (T024)
 // ============================================================
 
-test('validateSemVer accepts valid versions', () => {
-    const service = Object.create(SkillsRegistryService.prototype);
-    assert.equal(service.validateSemVer('1.0.0'), true);
-    assert.equal(service.validateSemVer('0.1.0'), true);
-    assert.equal(service.validateSemVer('1.2.3-alpha'), true);
-    assert.equal(service.validateSemVer('1.2.3+build.1'), true);
+test('skill version accepts valid SemVer', () => {
+    assert.equal(isValidVersion('1.0.0'), true);
+    assert.equal(isValidVersion('0.1.0'), true);
+    assert.equal(isValidVersion('1.2.3-alpha'), true);
+    assert.equal(isValidVersion('1.2.3+build.1'), true);
 });
 
-test('validateSemVer rejects invalid versions', () => {
-    const service = Object.create(SkillsRegistryService.prototype);
-    assert.equal(service.validateSemVer('v1.0.0'), false);
-    assert.equal(service.validateSemVer('1.0'), false);
-    assert.equal(service.validateSemVer('1.0.0.0'), false);
-    assert.equal(service.validateSemVer(''), false);
+test('skill version rejects invalid SemVer', () => {
+    for (const value of ['v1.0.0', '1.0', '1.0.0.0', '1.0.0-01', '1.0.0-a..b', '']) {
+        assert.equal(isValidVersion(value), false, value);
+    }
+});
+
+test('skill version resolves explicit, root metadata, top-level and nested declarations in order', () => {
+    const skillMd = '---\nversion: "2.0.0" # Current\nmetadata: { version: 3.0.0 }\n---';
+    const metadataJson = '{"version":"1.1.0"}';
+    assert.equal(readSkillVersion({ explicitVersion: '0.0.0', metadataJson, skillMd }), '0.0.0');
+    assert.equal(readSkillVersion({ metadataJson, skillMd }), '1.1.0');
+    assert.equal(readSkillVersion({ metadataJson: '{}', skillMd }), '2.0.0');
+    assert.equal(
+        readSkillVersion({ skillMd: '---\r\nmetadata:\r\n  version: 3.0.0\r\n---\r\n' }),
+        '3.0.0'
+    );
+    assert.equal(
+        readSkillVersion({
+            skillMd: '---\ninfo: &info { version: 3.1.0 }\nmetadata: *info\n---\n',
+        }),
+        '3.1.0'
+    );
+    assert.equal(readSkillVersion({ skillMd: '# No version\nversion: 2.0.0' }), undefined);
+    assert.throws(
+        () => readSkillVersion({ metadataJson: '{"version":null}', skillMd }),
+        /metadata.json 的 version/
+    );
+    assert.throws(
+        () => readSkillVersion({ skillMd: '---\nversion: ""\nmetadata: { version: 3.0.0 }\n---' }),
+        /文件头的 version/
+    );
+});
+
+test('legacy description syntax does not override version priority or validation', () => {
+    const readVersion = (declaration) =>
+        readSkillVersion({
+            skillMd: `---\nname: legacy\ndescription: 分类: 示例\n${declaration}\n---\n`,
+        });
+    assert.equal(readVersion('version: 1.1.0\nmetadata: { version: 2.0.0 }'), '1.1.0');
+    assert.equal(readVersion('metadata:\n  version: "2.0.0"'), '2.0.0');
+    assert.equal(readVersion('info: &info { version: 3.0.0 }\nmetadata: *info'), '3.0.0');
+    assert.equal(readVersion('release: &release 4.0.0\nversion: *release'), '4.0.0');
+    assert.throws(
+        () => readVersion('version: latest\nmetadata: { version: 2.0.0 }'),
+        /version.*SemVer/
+    );
+    assert.throws(() => readVersion('metadata: { version: latest }'), /metadata.version.*SemVer/);
+    assert.throws(() => readVersion('version: "1.1.0'), /version.*YAML/);
+    assert.throws(() => readVersion('version: 1.1.0\nversion: 2.0.0'), /version.*YAML/);
+});
+
+test('legacy frontmatter remains compatible without a version declaration', () => {
+    assert.equal(
+        readSkillVersion({ skillMd: '---\nname: legacy\ndescription: 分类: 示例\n---\n' }),
+        undefined
+    );
+    assert.equal(
+        readSkillVersion({
+            skillMd: '---\ndescription: 分类: 示例\nexamples:\n  version: 9.9.9\n---\n',
+        }),
+        undefined
+    );
+    assert.throws(
+        () => readSkillVersion({ skillMd: '---\nname: legacy\nmetadata: { version: [\n---\n' }),
+        /metadata.version.*YAML/
+    );
 });
 
 test('isBinaryBuffer detects invalid UTF-8 content', () => {
@@ -721,12 +781,71 @@ test('publishSkill accepts missing version (defaults to 0.0.0)', async () => {
 
     const result = await service.publishSkill(
         { slug: 'hash-skill', displayName: 'Hash Skill', category: '工程效率' },
-        [{ filepath: 'SKILL.md', content: '# hash skill\n' }]
+        [{ filepath: 'SKILL.md', content: '---\nname: hash-skill\ndescription: 分类: 示例\n---\n' }]
     );
 
     assert.equal(result.ok, true);
     assert.equal(result.versionId, 'v0.0.0');
     assert.equal(typeof result.fingerprint, 'string');
+});
+
+test('publishSkill corrects the legacy placeholder without rewriting files and preserves versions on content updates', async () => {
+    const service = Object.create(SkillsRegistryService.prototype);
+    const skillMd = '# Versioned skill\n';
+    const metadataJson = '{"version":"1.1.0"}';
+    const skillRow = {
+        id: 125,
+        is_delete: 0,
+        version: '0.0.0',
+        description: 'Versioned skill',
+        update: async (values) => Object.assign(skillRow, values),
+    };
+    const stored = [
+        { file_path: 'SKILL.md', content: skillMd, is_binary: 0 },
+        { file_path: 'metadata.json', content: metadataJson, is_binary: 0 },
+    ];
+    const files = [
+        { filename: 'SKILL.md', content: skillMd },
+        { filename: 'metadata.json', content: metadataJson },
+    ];
+    let fileReplacements = 0;
+    service.app = createMockApp({
+        SkillsItem: { findOne: async () => skillRow },
+        SkillsSource: { findOrCreate: async () => [{ id: 1 }] },
+        SkillsFile: {
+            findAll: async () => stored,
+            update: async () => {
+                fileReplacements += 1;
+                stored.length = 0;
+            },
+            create: async (file) => stored.push(file),
+        },
+    });
+    service.ctx = createMockCtx();
+    const payload = { slug: 'versioned-skill', displayName: 'Versioned', version: '0.0.0' };
+    const corrected = await service.publishSkill(payload, files);
+    assert.equal(corrected.versionId, 'v1.1.0');
+    assert.equal(corrected.versionChanged, true);
+    assert.equal(corrected.unchanged, false);
+    assert.equal(skillRow.version, '1.1.0');
+    assert.equal(fileReplacements, 0);
+
+    const repeated = await service.publishSkill(payload, files);
+    assert.equal(repeated.unchanged, true);
+    assert.equal(repeated.fingerprint, corrected.fingerprint);
+
+    const replacement = [{ filename: 'SKILL.md', content: '# Content changed' }];
+    const updated = await service.publishSkill(payload, replacement);
+    assert.equal(updated.versionId, 'v1.1.0');
+    assert.equal(skillRow.version, '1.1.0');
+    assert.notEqual(updated.fingerprint, corrected.fingerprint);
+    assert.equal(fileReplacements, 1);
+
+    const reset = await service.publishSkill({ ...payload, versionExplicit: true }, replacement);
+    assert.equal(reset.versionId, 'v0.0.0');
+    assert.equal(reset.versionChanged, true);
+    assert.equal(skillRow.version, '0.0.0');
+    assert.equal(fileReplacements, 1);
 });
 
 test('publishSkill re-publish without category keeps existing category', async () => {
