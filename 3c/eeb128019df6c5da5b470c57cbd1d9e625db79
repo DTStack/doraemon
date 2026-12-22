@@ -1,0 +1,24 @@
+app/web/layouts/header/nav-config.js
+  s_66b400f04e3f3f::t_c89d4d430737c1 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3ceeb128019df6c5da5b470c57cbd1d9e625db79",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_66b400f04e3f3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29c55-9f45-7592-95ee-afe0b9eff666",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
