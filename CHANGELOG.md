@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.1.3](https://github.com/DTStack/doraemon/compare/v2.1.2...v2.1.3) (2026-12-22)
+
+
+### Features
+
+* show changelog summary in release notification ([6f6c0ef](https://github.com/DTStack/doraemon/commit/6f6c0ef42f2a811915ac02ff0572e000f58f2149))
+
+
+### Bug Fixes
+
+* preserve multipart streams for proxied uploads ([11693cb](https://github.com/DTStack/doraemon/commit/11693cb06c88b313b1edfdf04aefce87496af88a))
+
 ### [2.1.2](https://github.com/DTStack/doraemon/compare/v2.1.1...v2.1.2) (2026-12-22)
 
 
