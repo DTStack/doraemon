@@ -627,6 +627,24 @@ test('skill version resolves explicit, root metadata, top-level and nested decla
     );
 });
 
+test('legacy description syntax does not override version priority or validation', () => {
+    const readVersion = (declaration) =>
+        readSkillVersion({
+            skillMd: `---\nname: legacy\ndescription: 分类: 示例\n${declaration}\n---\n`,
+        });
+    assert.equal(readVersion('version: 1.1.0\nmetadata: { version: 2.0.0 }'), '1.1.0');
+    assert.equal(readVersion('metadata:\n  version: "2.0.0"'), '2.0.0');
+    assert.equal(readVersion('info: &info { version: 3.0.0 }\nmetadata: *info'), '3.0.0');
+    assert.equal(readVersion('release: &release 4.0.0\nversion: *release'), '4.0.0');
+    assert.throws(
+        () => readVersion('version: latest\nmetadata: { version: 2.0.0 }'),
+        /version.*SemVer/
+    );
+    assert.throws(() => readVersion('metadata: { version: latest }'), /metadata.version.*SemVer/);
+    assert.throws(() => readVersion('version: "1.1.0'), /version.*YAML/);
+    assert.throws(() => readVersion('version: 1.1.0\nversion: 2.0.0'), /version.*YAML/);
+});
+
 test('legacy frontmatter remains compatible without a version declaration', () => {
     assert.equal(
         readSkillVersion({ skillMd: '---\nname: legacy\ndescription: 分类: 示例\n---\n' }),

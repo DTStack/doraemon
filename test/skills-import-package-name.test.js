@@ -54,7 +54,7 @@ test('ZIP import keeps individual skill versions and supports a batch override',
     zip.addFile('alpha/.dt-skillignore', Buffer.from('metadata.json\n'));
     zip.addFile(
         'beta/SKILL.md',
-        Buffer.from('---\nname: beta\nmetadata: { version: 3.0.0 }\n---\n')
+        Buffer.from('---\nname: beta\ndescription: 分类: 示例\nmetadata: { version: 3.0.0 }\n---\n')
     );
     zip.addFile('gamma/SKILL.md', Buffer.from('---\nname: gamma\ndescription: 分类: 示例\n---\n'));
     zip.addFile('gamma/examples/metadata.json', Buffer.from('{"version":"9.9.9"}'));
@@ -92,7 +92,7 @@ test('ZIP import keeps individual skill versions and supports a batch override',
 test('Git import uses version declarations from each checkout and keeps a valid version on re-import', async () => {
     const service = createImportService();
     const source = 'https://github.com/example/version-test.git';
-    let skillMd = '---\nname: git-skill\nversion: 2.0.0\n---\n';
+    let skillMd = '---\nname: git-skill\ndescription: 分类: 示例\nversion: 2.0.0\n---\n';
     service.cloneSourceRepo = async (parsed, dir) => {
         assert.equal(parsed.sourceType, 'github');
         fs.writeFileSync(path.join(dir, 'SKILL.md'), skillMd);
