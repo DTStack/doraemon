@@ -6,7 +6,7 @@
 {
     "webhookUrls": [],
     "articleResultWebhook": "",
-    "msgSingleUrl": "https://dtstack.github.io/doraemon/docsify/#/",
+    "msgSingleUrl": "https://github.com/DTStack/doraemon/blob/master/CHANGELOG.md",
     "helpDocUrl": "https://dtstack.github.io/doraemon/docsify/#/",
     "agentHelpDocUrl": "https://dtstack.github.io/doraemon/docsify/#/zh-cn/guide/agent-market"
 }
@@ -41,13 +41,13 @@ dingBot 的钉钉接收群 token 集合，默认为空，如果需要配置通�
 ## msgSingleUrl
 
 - 类型：String
-- 默认值：'https://dtstack.github.io/doraemon/docsify/#/'
+- 默认值：'https://github.com/DTStack/doraemon/blob/master/CHANGELOG.md'
 
-dingBot 的通知模板的跳转路径，默认跳转到帮助文档，可自行配置
+dingBot 发布通知中「查看更新日志」按钮的跳转地址，可自行配置。卡片从根目录 CHANGELOG.md 中提取当前版本的前 5 条更新，未找到时仅显示发布标题和按钮。
 
 ```json
 {
-    "msgSingleUrl": "https://dtstack.github.io/doraemon/docsify/#/"
+    "msgSingleUrl": "https://github.com/DTStack/doraemon/blob/master/CHANGELOG.md"
 }
 ```
 

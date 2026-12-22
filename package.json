@@ -158,11 +158,11 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/easy-team/egg-react-webpack-boilerplate.git"
+        "url": "git+https://github.com/DTStack/doraemon.git"
     },
     "author": "hubcarl@126.com",
     "license": "MIT",
-    "homepage": "https://github.com/easy-team/egg-react-webpack-boilerplate",
+    "homepage": "https://github.com/DTStack/doraemon",
     "config": {
         "commitizen": {
             "path": "./node_modules/cz-conventional-changelog"
